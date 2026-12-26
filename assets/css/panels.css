@@ -1,0 +1,391 @@
+/* ==========================================================================
+   量子飞升系统 · 侧栏数据面板样式
+   ========================================================================== */
+
+.energy-bar-container {
+    height: 100px;
+    display: flex;
+    gap: 3px;
+    align-items: flex-end;
+}
+
+/* Wave Canvas - Positioned in the empty area above the percentage */
+.wave-canvas {
+    position: absolute;
+    top: 115px;
+    left: 0;
+    width: 100%;
+    height: 50px;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.85;
+}
+
+/* Panel with wave needs relative positioning */
+#panel1, #panel2, #panel3 {
+    position: relative;
+}
+
+.energy-segment {
+    flex: 1;
+    background: rgba(var(--cyan-rgb), 0.1);
+    border: 1px solid var(--cyan-border);
+    transition: all 0.3s var(--ease);
+    position: relative;
+    overflow: hidden;
+}
+
+.energy-segment::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.5s var(--ease);
+}
+
+.energy-segment.active::after {
+    left: 100%;
+    animation: energyFlow 2s ease-in-out infinite;
+}
+
+@keyframes energyFlow {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+.energy-segment.active {
+    background: var(--cyan);
+    box-shadow: 0 0 8px rgba(var(--cyan-rgb), 0.6), inset 0 0 10px rgba(255, 255, 255, 0.2);
+}
+
+.energy-segment.warning {
+    background: var(--gold);
+    box-shadow: 0 0 8px rgba(var(--gold-rgb), 0.6), inset 0 0 10px rgba(255, 255, 255, 0.2);
+}
+
+.energy-segment:hover {
+    transform: scaleY(1.1);
+}
+
+/* Data Display */
+.data-value {
+    font-family: var(--font-data);
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--cyan);
+    text-shadow: 0 0 15px rgba(var(--cyan-rgb), 0.8);
+    margin-top: 10px;
+}
+
+.data-value.warning {
+    color: var(--gold);
+    text-shadow: 0 0 15px rgba(var(--gold-rgb), 0.8);
+}
+
+/* Hex Grid */
+.hex-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    padding: 15px;
+    background: rgba(var(--cyan-rgb), 0.05);
+    border: 1px solid var(--cyan-border);
+}
+
+.hex-cell {
+    aspect-ratio: 1;
+    background: rgba(var(--cyan-rgb), 0.1);
+    border: 1px solid var(--cyan-border);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    transition: all 0.3s var(--ease);
+    position: relative;
+    overflow: hidden;
+}
+
+.hex-cell::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: var(--cyan);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: all 0.4s var(--ease);
+    opacity: 0.5;
+}
+
+.hex-cell.active {
+    background: var(--cyan);
+    box-shadow: 0 0 10px rgba(var(--cyan-rgb), 0.6), inset 0 0 15px rgba(255, 255, 255, 0.3);
+}
+
+.hex-cell:hover {
+    transform: scale(1.1);
+}
+
+/* Cultivation Panel Styles */
+.cultivation-avatar {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+.avatar-icon {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: var(--cyan);
+    background: linear-gradient(135deg, rgba(var(--cyan-rgb), 0.2), rgba(var(--gold-rgb), 0.1));
+    border: 2px solid var(--cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 20px rgba(var(--cyan-rgb), 0.3);
+    animation: avatarPulse 2s ease-in-out infinite;
+}
+
+@keyframes avatarPulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(var(--cyan-rgb), 0.3); }
+    50% { box-shadow: 0 0 30px rgba(var(--cyan-rgb), 0.5); }
+}
+
+.dao-name {
+    text-align: center;
+    font-family: var(--font-title-cn);
+    font-size: 1.3rem;
+    color: var(--gold);
+    text-shadow: 0 0 10px rgba(var(--gold-rgb), 0.5);
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+}
+
+.realm-display {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.realm-name {
+    font-size: 1.1rem;
+    font-weight: bold;
+    transition: color 0.3s;
+}
+
+.realm-major {
+    font-size: 0.8rem;
+    color: rgba(var(--cyan-rgb), 0.6);
+    padding-top: 4px;
+}
+
+.cultivation-progress {
+    margin-bottom: 12px;
+}
+
+.progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: rgba(var(--cyan-rgb), 0.7);
+    margin-bottom: 5px;
+}
+
+.progress-bar {
+    height: 6px;
+    background: rgba(var(--cyan-rgb), 0.1);
+    border: 1px solid rgba(var(--cyan-rgb), 0.3);
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), var(--gold));
+    width: 0%;
+    transition: width 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+    box-shadow: 0 0 10px var(--cyan);
+}
+
+.cultivation-stats {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid rgba(var(--cyan-rgb), 0.2);
+    padding-top: 10px;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stat-label {
+    font-size: 0.65rem;
+    color: rgba(var(--cyan-rgb), 0.5);
+    margin-bottom: 3px;
+}
+
+.stat-value {
+    font-family: var(--font-data);
+    font-size: 0.9rem;
+    color: var(--cyan);
+}
+
+.realm-index {
+    color: var(--gold);
+}
+
+/* Status Item */
+.status-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--cyan-border);
+}
+
+.status-item:last-child {
+    border-bottom: none;
+}
+
+.status-label {
+    display: flex;
+    flex-direction: column;
+}
+
+.status-value {
+    font-family: var(--font-data);
+    font-size: 1rem;
+    color: var(--cyan);
+}
+
+.status-value.online {
+    color: var(--cyan);
+}
+
+.status-value.offline {
+    color: var(--gold);
+}
+
+/* Energy Orb */
+.energy-orb {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    margin: 15px auto;
+    position: relative;
+    background: radial-gradient(circle at 30% 30%, var(--cyan), var(--void));
+    box-shadow:
+        0 0 20px rgba(var(--cyan-rgb), 0.5),
+        inset 0 0 20px rgba(var(--cyan-rgb), 0.3);
+    animation: orbPulse 2s ease-in-out infinite;
+}
+
+@keyframes orbPulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 20px rgba(var(--cyan-rgb), 0.5), inset 0 0 20px rgba(var(--cyan-rgb), 0.3);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 0 40px rgba(var(--cyan-rgb), 0.8), inset 0 0 30px rgba(var(--cyan-rgb), 0.5);
+    }
+}
+
+/* Thermometer */
+.thermometer {
+    width: 30px;
+    height: 100px;
+    margin: 15px auto;
+    position: relative;
+    background: rgba(var(--cyan-rgb), 0.1);
+    border: 1px solid var(--cyan-border);
+}
+
+.thermo-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, var(--cyan), var(--gold));
+    transition: height 0.5s var(--ease);
+}
+
+/* Process List */
+.process-list {
+    font-family: var(--font-data);
+    font-size: 0.7rem;
+    color: var(--cyan-dim);
+}
+
+.process-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(var(--cyan-rgb), 0.1);
+}
+
+.process-item:last-child {
+    border-bottom: none;
+}
+
+/* Ticker */
+.ticker-container {
+    overflow: hidden;
+    height: 30px;
+    position: relative;
+}
+
+.ticker-content {
+    display: flex;
+    animation: tickerScroll 20s linear infinite;
+    white-space: nowrap;
+}
+
+@keyframes tickerScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+.ticker-item {
+    font-family: var(--font-data);
+    font-size: 0.8rem;
+    padding: 0 20px;
+    color: var(--cyan);
+}
+
+.ticker-item.up {
+    color: var(--cyan);
+}
+
+.ticker-item.down {
+    color: var(--gold);
+}
+
+
+/* Calendar */
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+}
+
+.calendar-day {
+    font-family: var(--font-data);
+    font-size: 0.7rem;
+    padding: 6px;
+    color: var(--cyan-dim);
+    border: 1px solid transparent;
+}
+
+.calendar-day.today {
+    background: var(--cyan);
+    color: var(--void);
+    box-shadow: 0 0 10px rgba(var(--cyan-rgb), 0.5);
+}

@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="cyber">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>量子飞升系统 | Quantum Ascension System</title>
+    <meta name="description" content="量子飞升系统 - 赛博修仙风格动态壁纸，集成系统监控、音乐可视化、修炼系统等多功能 HUD 界面">
+    <meta name="keywords" content="量子飞升,赛博修仙,动态壁纸,Wallpaper Engine,HUD界面,系统监控,音乐可视化,赛博朋克">
+    <meta name="author" content="Quantum Ascension">
+    <meta name="robots" content="index, follow">
+    <meta name="referrer" content="no-referrer">
+    <meta property="og:title" content="量子飞升系统 | Quantum Ascension System">
+    <meta property="og:description" content="赛博修仙风格动态壁纸，集成系统监控、音乐可视化等多功能 HUD 界面">
+    <meta property="og:type" content="website">
+    <meta name="color-scheme" content="dark">
+    <!-- 内容安全策略：只允许加载本站脚本与样式，外部连接仅限天气 / 定位 / 诗句 / IP 查询接口 -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://nominatim.openstreetmap.org https://v1.hitokoto.cn https://ipwho.is https://ipapi.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2302040A'/%3E%3Ctext x='32' y='46' font-size='44' text-anchor='middle' fill='%2300F0FF'%3E%E2%98%AF%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Exo+2:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/effects.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/panels.css">
+    <link rel="stylesheet" href="assets/css/widgets.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+    <noscript>
+        <p style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#00F0FF;background:#02040A;z-index:9999;">量子飞升系统需要启用 JavaScript 才能运行。</p>
+    </noscript>
+
+    <!-- 启动画面 -->
+    <div class="boot-overlay" id="bootOverlay" role="status" aria-label="系统初始化中">
+        <div class="boot-text">SYSTEM INITIALIZING</div>
+        <div class="boot-line" id="bootLine"></div>
+    </div>
+
+    <!-- 背景层 -->
+    <div class="grid-bg" id="gridBg" aria-hidden="true"></div>
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <!-- 装饰边角 -->
+    <div class="corner corner-tl" aria-hidden="true"></div>
+    <div class="corner corner-tr" aria-hidden="true"></div>
+    <div class="corner corner-bl" aria-hidden="true"></div>
+    <div class="corner corner-br" aria-hidden="true"></div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 左侧栏 -->
+        <aside class="left-sidebar cyber-sidebar" id="leftSidebar" aria-label="修行状态面板">
+            <!-- 个人修为 -->
+            <section class="glass-panel visible" id="panelCultivation" aria-label="个人修为">
+                <div class="title-block">
+                    <h2 class="title-cn">个人修为</h2>
+                    <div class="title-en">CULTIVATION</div>
+                </div>
+                <div class="cultivation-avatar">
+                    <div class="avatar-icon" id="cultivationAvatar" aria-hidden="true">☯</div>
+                </div>
+                <div class="dao-name" id="daoNameDisplay">无名修士</div>
+                <div class="realm-display" id="realmDisplay">
+                    <span class="realm-name" id="realmName">凡人</span>
+                    <span class="realm-major" id="realmMajor">凡界</span>
+                </div>
+                <div class="cultivation-progress">
+                    <div class="progress-label">
+                        <span>修为进度</span>
+                        <span id="expProgress">0 / 25</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="expBar"></div>
+                    </div>
+                </div>
+                <div class="cultivation-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">总修为</span>
+                        <span class="stat-value" id="totalExp">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">境界</span>
+                        <span class="stat-value realm-index" id="realmIndex">#1</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CPU -->
+            <section class="glass-panel visible" id="panel1" aria-label="灵力运转 CPU">
+                <div class="title-block">
+                    <h2 class="title-cn">灵力运转</h2>
+                    <div class="title-en">SPIRIT FLOW</div>
+                </div>
+                <canvas id="wave-cpu" class="wave-canvas" aria-hidden="true"></canvas>
+                <div class="energy-bar-container" id="cpuBar" aria-hidden="true"></div>
+                <div class="data-value" id="cpuValue" aria-label="CPU 占用率">0%</div>
+            </section>
+
+            <!-- RAM -->
+            <section class="glass-panel visible" id="panel2" aria-label="识海容量 RAM">
+                <div class="title-block">
+                    <h2 class="title-cn">识海容量</h2>
+                    <div class="title-en">MIND SPACE</div>
+                </div>
+                <canvas id="wave-ram" class="wave-canvas" aria-hidden="true"></canvas>
+                <div class="energy-bar-container" id="ramBar" aria-hidden="true"></div>
+                <div class="data-value" id="ramValue">0%</div>
+            </section>
+
+            <!-- GPU -->
+            <section class="glass-panel visible" id="panel3" aria-label="丹田负荷 GPU">
+                <div class="title-block">
+                    <h2 class="title-cn">丹田负荷</h2>
+                    <div class="title-en">CORE LOAD</div>
+                </div>
+                <canvas id="wave-gpu" class="wave-canvas" aria-hidden="true"></canvas>
+                <div class="energy-bar-container" id="gpuBar" aria-hidden="true"></div>
+                <div class="data-value" id="gpuValue">0%</div>
+            </section>
+
+            <!-- 电池 -->
+            <section class="glass-panel visible" id="panel7" aria-label="丹田元气 电池">
+                <div class="title-block">
+                    <h2 class="title-cn">丹田元气</h2>
+                    <div class="title-en">DANTIAN ENERGY</div>
+                </div>
+                <div class="energy-orb" id="energyOrb"></div>
+                <div class="data-value" id="batteryValue">--%</div>
+            </section>
+
+            <!-- 存储 -->
+            <section class="glass-panel visible" id="panel8" aria-label="灵根资质 磁盘">
+                <div class="title-block">
+                    <h2 class="title-cn">灵根资质</h2>
+                    <div class="title-en">SPIRIT ROOT</div>
+                </div>
+                <div class="hex-grid" id="storageGrid" aria-hidden="true"></div>
+                <div class="data-value" id="storageValue">-- GB</div>
+                <div class="settings-hint">默认展示模拟容量，可在「系统设置 → 磁盘配置」填写真实磁盘大小</div>
+            </section>
+
+            <!-- 温度 -->
+            <section class="glass-panel visible" id="panel9" aria-label="鼎火温度">
+                <div class="title-block">
+                    <h2 class="title-cn">鼎火温度</h2>
+                    <div class="title-en">CORE TEMP</div>
+                </div>
+                <div class="thermometer" aria-hidden="true">
+                    <div class="thermo-fill" id="thermoFill"></div>
+                </div>
+                <div class="data-value" id="tempValue">--°C</div>
+            </section>
+
+            <!-- 进程 -->
+            <section class="glass-panel visible" id="panel10" aria-label="神魂线程">
+                <div class="title-block">
+                    <h2 class="title-cn">神魂线程</h2>
+                    <div class="title-en">SOUL THREADS</div>
+                </div>
+                <div class="process-list" id="processList"></div>
+            </section>
+        </aside>
+
+        <!-- 中央区域 -->
+        <main class="center-panel">
+            <svg class="mandala" viewBox="0 0 200 200" aria-hidden="true">
+                <g fill="none" stroke="rgba(0, 240, 255, 0.3)" stroke-width="0.5">
+                    <circle cx="100" cy="100" r="90"/>
+                    <circle cx="100" cy="100" r="70"/>
+                    <circle cx="100" cy="100" r="50"/>
+                    <circle cx="100" cy="100" r="30"/>
+                    <polygon points="100,10 190,55 190,145 100,190 10,145 10,55"/>
+                    <polygon points="100,25 175,62.5 175,137.5 100,175 25,137.5 25,62.5"/>
+                </g>
+            </svg>
+            <div class="clock-container">
+                <div class="time-display" id="timeDisplay" role="timer" aria-live="off">00:00:00</div>
+                <div class="date-display">
+                    <div class="date-cn" id="dateCn">加载中…</div>
+                    <div class="date-en" id="dateEn">&nbsp;</div>
+                </div>
+            </div>
+            <!-- 音乐律动波 -->
+            <div class="audio-visualizer-container" id="audioVisualizerContainer" aria-hidden="true">
+                <canvas id="audioCanvas" width="400" height="50"></canvas>
+            </div>
+        </main>
+
+        <!-- 右侧栏 -->
+        <aside class="right-sidebar cyber-sidebar" id="rightSidebar" aria-label="环境与工具面板">
+            <!-- 网络 -->
+            <section class="glass-panel visible" id="panel4" aria-label="神识连接">
+                <div class="title-block">
+                    <h2 class="title-cn">神识连接</h2>
+                    <div class="title-en">LINK STATUS</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">
+                        <span class="title-cn" style="font-size: 0.9rem;">网络状态</span>
+                        <span class="title-en" style="font-size: 0.5rem;">NETWORK</span>
+                    </div>
+                    <span class="status-value online" id="networkStatus">ONLINE</span>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">
+                        <span class="title-cn" style="font-size: 0.9rem;">延迟</span>
+                        <span class="title-en" style="font-size: 0.5rem;">LATENCY</span>
+                    </div>
+                    <span class="status-value" id="latency">0ms</span>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">
+                        <span class="title-cn" style="font-size: 0.9rem;">带宽</span>
+                        <span class="title-en" style="font-size: 0.5rem;">BANDWIDTH</span>
+                    </div>
+                    <span class="status-value" id="bandwidth">0 Mbps</span>
+                </div>
+            </section>
+
+            <!-- 天象监测 -->
+            <section class="glass-panel visible" id="panel5" aria-label="天象监测">
+                <div class="title-block">
+                    <h2 class="title-cn">天象监测</h2>
+                    <div class="title-en">SKY SECTOR</div>
+                </div>
+                <div class="hex-grid" id="hexGrid" aria-hidden="true"></div>
+                <div class="status-item" style="margin-top: 15px;">
+                    <div class="status-label">
+                        <span class="title-cn" style="font-size: 0.9rem;">温度</span>
+                        <span class="title-en" style="font-size: 0.5rem;">TEMPERATURE</span>
+                    </div>
+                    <span class="status-value" id="temperature">--°C</span>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">
+                        <span class="title-cn" style="font-size: 0.9rem;">天气</span>
+                        <span class="title-en" style="font-size: 0.5rem;">WEATHER</span>
+                    </div>
+                    <span class="status-value" id="weather">--</span>
+                </div>
+            </section>
+
+            <!-- 系统设置 -->
+            <section class="glass-panel visible" id="panel11" aria-label="系统设置">
+                <div class="title-block settings-panel-header">
+                    <div>
+                        <h2 class="title-cn">系统设置</h2>
+                        <div class="title-en">SYSTEM SETTINGS</div>
+                    </div>
+                    <button type="button" class="settings-collapse-btn" id="settingsCollapseBtn" title="折叠/展开" aria-controls="settingsPanelContent" aria-expanded="false" aria-label="展开设置面板">+</button>
+                </div>
+                <div class="settings-panel-content" id="settingsPanelContent">
+
+                    <!-- 时间格式 -->
+                    <div class="settings-section">
+                        <button type="button" class="settings-header" data-section="timeFormat" aria-expanded="true">
+                            <span class="settings-label">
+                                <span class="title-cn" style="font-size: 0.9rem;">时间格式</span>
+                                <span class="title-en" style="font-size: 0.5rem;">TIME FORMAT</span>
+                            </span>
+                            <span class="settings-toggle-icon" aria-hidden="true">▼</span>
+                        </button>
+                        <div class="settings-section-content">
+                            <div class="settings-options">
+                                <label class="settings-radio">
+                                    <input type="radio" name="timeFormat" value="24" checked />
+                                    <span>24H</span>
+                                </label>
+                                <label class="settings-radio">
+                                    <input type="radio" name="timeFormat" value="12" />
+                                    <span>12H</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 日期格式 -->
+                    <div class="settings-section">
+                        <button type="button" class="settings-header" data-section="dateFormat" aria-expanded="true">
+                            <span class="settings-label">
+                                <span class="title-cn" style="font-size: 0.9rem;">日期格式</span>
+                                <span class="title-en" style="font-size: 0.5rem;">DATE FORMAT</span>
+                            </span>
+                            <span class="settings-toggle-icon" aria-hidden="true">▼</span>
+                        </button>
+                        <div class="settings-section-content">
+                            <div class="settings-options">
+                                <label class="settings-radio">
+                                    <input type="radio" name="dateFormat" value="CN" checked />
+                                    <span>农历</span>
+                                </label>
+                                <label class="settings-radio">
+                                    <input type="radio" name="dateFormat" value="EN" />
+                                    <span>公历</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 左侧面板 -->
+                    <div class="settings-section">
+                        <button type="button" class="settings-header" data-section="leftPanels" aria-expanded="true">
+                            <span class="settings-label">
+                                <span class="title-cn" style="font-size: 0.9rem;">左侧面板</span>
+                                <span class="title-en" style="font-size: 0.5rem;">LEFT PANELS</span>
+                            </span>
+                            <span class="settings-toggle-icon" aria-hidden="true">▼</span>
+                        </button>
+                        <div class="settings-section-content">
+                            <div class="settings-toggles">
+                                <label class="settings-toggle"><input type="checkbox" id="toggleCPU" checked /><span>CPU</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleRAM" checked /><span>RAM</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleGPU" checked /><span>GPU</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleBattery" checked /><span>电池</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleStorage" checked /><span>存储</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleTemp" checked /><span>温度</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleProcess" checked /><span>进程</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleCultivation" checked /><span>修为</span></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 右侧面板 -->
+                    <div class="settings-section">
+                        <button type="button" class="settings-header" data-section="rightPanels" aria-expanded="true">
+                            <span class="settings-label">
+                                <span class="title-cn" style="font-size: 0.9rem;">右侧面板</span>
+                                <span class="title-en" style="font-size: 0.5rem;">RIGHT PANELS</span>
+                            </span>
+                            <span class="settings-toggle-icon" aria-hidden="true">▼</span>
+                        </button>
+                        <div class="settings-section-content">
+                            <div class="settings-toggles">
+                                <label class="settings-toggle"><input type="checkbox" id="toggleNetwork" checked /><span>网络</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleWeather" checked /><span>天气</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleCrypto" checked /><span>行情</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleCalendar" checked /><span>日历</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleAudio" checked /><span>音频</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="togglePomodoro" checked /><span>闭关</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleWeatherNew" checked /><span>天象</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleShortcuts" checked /><span>神行</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleWisdom" checked /><span>法语</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="togglePower" checked /><span>灵力</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleConverter" checked /><span>炼金</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleIP" checked /><span>天网</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleFocus" checked /><span>虚空</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleUptime" checked /><span>时长</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleNotes" checked /><span>灵符</span></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 主题 -->
+                    <div class="settings-section">
+                        <button type="button" class="settings-header" data-section="theme" aria-expanded="true">
+                            <span class="settings-label">
+                                <span class="title-cn" style="font-size: 0.9rem;">主题切换</span>
+                                <span class="title-en" style="font-size: 0.5rem;">THEME</span>
+                            </span>
+                            <span class="settings-toggle-icon" aria-hidden="true">▼</span>
+                        </button>
+                        <div class="settings-section-content">
+                            <div class="theme-options">
+                                <label class="theme-option" data-theme="cyber">
+                                    <input type="radio" name="theme" value="cyber" checked />
+                                    <div class="theme-preview theme-cyber"></div>
+                                    <span>赛博</span>
+                                </label>
+                                <label class="theme-option" data-theme="matrix">
+                                    <input type="radio" name="theme" value="matrix" />
+                                    <div class="theme-preview theme-matrix"></div>
+                                    <span>矩阵</span>
+                                </label>
+                                <label class="theme-option" data-theme="neon">
+                                    <input type="radio" name="theme" value="neon" />
+                                    <div class="theme-preview theme-neon"></div>
+                                    <span>霓虹</span>
+                                </label>
+                                <label class="theme-option" data-theme="void">
+                                    <input type="radio" name="theme" value="void" />
+                                    <div class="theme-preview theme-void"></div>
+                                    <span>虚空</span>
+                                </label>
+                                <label class="theme-option" data-theme="plasma">
+                                    <input type="radio" name="theme" value="plasma" />
+                                    <div class="theme-preview theme-plasma"></div>
+                                    <span>等离子</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 背景特效 -->
+                    <div class="settings-section">
+                        <button type="button" class="settings-header" data-section="bgEffect" aria-expanded="true">
+                            <span class="settings-label">
+                                <span class="title-cn" style="font-size: 0.9rem;">背景特效</span>
+                                <span class="title-en" style="font-size: 0.5rem;">BG EFFECT</span>
+                            </span>
+                            <span class="settings-toggle-icon" aria-hidden="true">▼</span>
+                        </button>
+                        <div class="settings-section-content">
+                            <div class="settings-options">
+                                <label class="settings-radio"><input type="radio" name="bgEffect" value="grid" checked /><span>网格</span></label>
+                                <label class="settings-radio"><input type="radio" name="bgEffect" value="bagua" /><span>八卦阵</span></label>
+                                <label class="settings-radio"><input type="radio" name="bgEffect" value="leylines" /><span>赛博地脉</span></label>
+                                <label class="settings-radio"><input type="radio" name="bgEffect" value="ascension" /><span>数据飞升</span></label>
+                                <label class="settings-radio"><input type="radio" name="bgEffect" value="nebula" /><span>星云</span></label>
+                                <label class="settings-radio"><input type="radio" name="bgEffect" value="wave" /><span>量子波纹</span></label>
+                            </div>
+                            <div class="effect-controls">
+                                <div class="effect-control">
+                                    <label for="effectSpeed">速度 / SPEED</label>
+                                    <input type="range" id="effectSpeed" min="0.5" max="2" step="0.1" value="1" />
+                                </div>
+                                <div class="effect-control">
+                                    <label for="effectDensity">密度 / DENSITY</label>
+                                    <input type="range" id="effectDensity" min="1" max="3" step="1" value="2" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 版权展示 -->
+                    <div class="settings-section">
+                        <button type="button" class="settings-header" data-section="copyright" aria-expanded="true">
+                            <span class="settings-label">
+                                <span class="title-cn" style="font-size: 0.9rem;">版权展示</span>
+                                <span class="title-en" style="font-size: 0.5rem;">COPYRIGHT</span>
+                            </span>
+                            <span class="settings-toggle-icon" aria-hidden="true">▼</span>
+                        </button>
+                        <div class="settings-section-content">
+                            <label class="settings-toggle">
+                                <input type="checkbox" id="toggleCopyright" checked />
+                                <span>显示底部版权</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 音乐律动 -->
+                    <div class="settings-section">
+                        <button type="button" class="settings-header" data-section="audioViz" aria-expanded="true">
+                            <span class="settings-label">
+                                <span class="title-cn" style="font-size: 0.9rem;">音乐律动</span>
+                                <span class="title-en" style="font-size: 0.5rem;">AUDIO VIZ</span>
+                            </span>
+                            <span class="settings-toggle-icon" aria-hidden="true">▼</span>
+                        </button>
+                        <div class="settings-section-content">
+                            <label class="settings-toggle">
+                                <input type="checkbox" id="toggleAudioViz" checked />
+                                <span>启用音乐律动波</span>
+                            </label>
+                            <div class="settings-hint">
+                                开启后跟随系统音频律动（需 Wallpaper Engine），也可跟随「音律阵」中的本地音乐
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 界面字体 -->
+                    <div class="settings-section">
+                        <button type="button" class="settings-header" data-section="font" aria-expanded="true">
+                            <span class="settings-label">
+                                <span class="title-cn" style="font-size: 0.9rem;">界面字体</span>
+                                <span class="title-en" style="font-size: 0.5rem;">INTERFACE FONT</span>
+                            </span>
+                            <span class="settings-toggle-icon" aria-hidden="true">▼</span>
+                        </button>
+                        <div class="settings-section-content">
+                            <label class="sr-only" for="font-selector">选择界面字体</label>
+                            <select id="font-selector" class="font-select">
+                                <option value="default">默认字体</option>
+                                <option value="harmony">鸿蒙黑体</option>
+                                <option value="song">宋体</option>
+                                <option value="kai">楷体</option>
+                                <option value="fangsong">仿宋体</option>
+                                <option value="custom">上传字体...</option>
+                            </select>
+                            <div id="custom-font-upload" class="custom-font-container" style="display: none;">
+                                <input type="file" id="font-file-input" accept=".ttf,.otf,.woff,.woff2" class="font-file-input" />
+                                <label for="font-file-input" class="font-upload-label">选择字体文件</label>
+                                <span id="font-status" class="font-status" role="status"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 个人信息 -->
+                    <div class="settings-section">
+                        <button type="button" class="settings-header" data-section="cultivation" aria-expanded="true">
+                            <span class="settings-label">
+                                <span class="title-cn" style="font-size: 0.9rem;">个人信息</span>
+                                <span class="title-en" style="font-size: 0.5rem;">PERSONAL INFO</span>
+                            </span>
+                            <span class="settings-toggle-icon" aria-hidden="true">▼</span>
+                        </button>
+                        <div class="settings-section-content">
+                            <div class="cultivation-input-group">
+                                <label for="daoNameInput">道号 / DAO NAME</label>
+                                <input type="text" id="daoNameInput" class="settings-input" placeholder="输入你的道号" maxlength="20" autocomplete="off" />
+                            </div>
+                            <div class="cultivation-input-group">
+                                <label for="realmSelector">境界 / REALM</label>
+                                <select id="realmSelector" class="font-select"></select>
+                            </div>
+                            <div class="cultivation-input-group">
+                                <label for="currentExpInput">当前修为 / CURRENT EXP</label>
+                                <input type="number" id="currentExpInput" class="settings-input" placeholder="修为值" min="0" />
+                            </div>
+                            <div class="cultivation-input-group">
+                                <label class="toggle-label">
+                                    <span>自动修炼 / AUTO MEDITATE</span>
+                                    <input type="checkbox" id="autoMeditateToggle" checked />
+                                    <span class="toggle-switch"></span>
+                                </label>
+                            </div>
+                            <div class="cultivation-buttons">
+                                <button type="button" id="saveCultivationBtn" class="settings-btn primary">保存 / SAVE</button>
+                                <button type="button" id="resetCultivationBtn" class="settings-btn danger">重置 / RESET</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 神行符管理 -->
+                    <div class="settings-section">
+                        <button type="button" class="settings-header" data-section="shortcuts" aria-expanded="true">
+                            <span class="settings-label">
+                                <span class="title-cn" style="font-size: 0.9rem;">神行符</span>
+                                <span class="title-en" style="font-size: 0.5rem;">SHORTCUTS</span>
+                            </span>
+                            <span class="settings-toggle-icon" aria-hidden="true">▼</span>
+                        </button>
+                        <div class="settings-section-content">
+                            <div id="shortcutsManager" class="shortcuts-manager"></div>
+                            <div class="shortcuts-add-form">
+                                <input type="text" id="newShortcutName" class="settings-input" placeholder="名称" maxlength="15" autocomplete="off" aria-label="神行符名称" />
+                                <input type="text" id="newShortcutUrl" class="settings-input" placeholder="URL地址" maxlength="500" autocomplete="off" aria-label="神行符网址" />
+                                <select id="newShortcutIcon" class="font-select" aria-label="选择图标">
+                                    <option value="⚡">⚡</option>
+                                    <option value="📚">📚</option>
+                                    <option value="🎬">🎬</option>
+                                    <option value="🐦">🐦</option>
+                                    <option value="🔥">🔥</option>
+                                    <option value="📧">📧</option>
+                                    <option value="🎮">🎮</option>
+                                    <option value="💻">💻</option>
+                                    <option value="🌐">🌐</option>
+                                    <option value="📺">📺</option>
+                                    <option value="🎨">🎨</option>
+                                    <option value="📊">📊</option>
+                                    <option value="🔧">🔧</option>
+                                    <option value="🚀">🚀</option>
+                                    <option value="💡">💡</option>
+                                    <option value="⭐">⭐</option>
+                                </select>
+                                <button type="button" id="addShortcutBtn" class="settings-btn primary">添加</button>
+                            </div>
+                            <span id="shortcutError" class="form-error" role="alert"></span>
+                            <div class="shortcuts-actions" id="shortcutEditActions">
+                                <button type="button" id="cancelShortcutEdit" class="settings-btn">取消编辑</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 磁盘配置 -->
+                    <div class="settings-section">
+                        <button type="button" class="settings-header" data-section="disk" aria-expanded="true">
+                            <span class="settings-label">
+                                <span class="title-cn" style="font-size: 0.9rem;">磁盘配置</span>
+                                <span class="title-en" style="font-size: 0.5rem;">DISK CONFIG</span>
+                            </span>
+                            <span class="settings-toggle-icon" aria-hidden="true">▼</span>
+                        </button>
+                        <div class="settings-section-content">
+                            <div class="cultivation-input-group">
+                                <label for="diskTotalGB">总容量 (GB) / TOTAL</label>
+                                <input type="number" id="diskTotalGB" class="settings-input" placeholder="如: 500" min="1" step="1" />
+                            </div>
+                            <div class="cultivation-input-group">
+                                <label for="diskUsedGB">已用空间 (GB) / USED</label>
+                                <input type="number" id="diskUsedGB" class="settings-input" placeholder="如: 256" min="0" step="1" />
+                            </div>
+                            <div class="cultivation-buttons">
+                                <button type="button" id="saveDiskBtn" class="settings-btn primary">保存 / SAVE</button>
+                                <button type="button" id="resetDiskBtn" class="settings-btn danger">重置 / RESET</button>
+                            </div>
+                            <span id="diskError" class="form-error" role="alert"></span>
+                            <div class="settings-hint">设置后「灵根资质」将显示您填写的磁盘容量（浏览器无法直接读取真实磁盘，需在 Wallpaper Engine 环境或手动填写）</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 灵石市场 -->
+            <section class="glass-panel visible" id="panel12" aria-label="灵石市场">
+                <div class="title-block">
+                    <h2 class="title-cn">灵石市场</h2>
+                    <div class="title-en">SPIRIT STONE MARKET</div>
+                </div>
+                <div class="ticker-container">
+                    <div class="ticker-content" id="tickerContent"></div>
+                </div>
+            </section>
+
+            <!-- 黄历 -->
+            <section class="glass-panel visible" id="panel13" aria-label="黄历">
+                <div class="title-block">
+                    <h2 class="title-cn">黄历</h2>
+                    <div class="title-en">HUANG LI</div>
+                </div>
+                <div class="calendar-grid" id="calendarGrid"></div>
+            </section>
+
+            <!-- 音律阵 -->
+            <section class="glass-panel visible" id="panel14" aria-label="音律阵">
+                <div class="title-block">
+                    <h2 class="title-cn">音律阵</h2>
+                    <div class="title-en">SOUND ARRAY</div>
+                </div>
+                <div class="audio-viz" id="audioViz" aria-hidden="true"></div>
+                <div class="player-controls">
+                    <button type="button" class="player-btn" id="prevBtn" aria-label="上一首" disabled>⏮</button>
+                    <button type="button" class="player-btn" id="playBtn" aria-label="播放">▶</button>
+                    <button type="button" class="player-btn" id="nextBtn" aria-label="下一首" disabled>⏭</button>
+                </div>
+                <div class="audio-upload">
+                    <input type="file" id="audioFile" accept="audio/*" multiple />
+                    <label for="audioFile" class="audio-upload-label">+ 上传音频</label>
+                </div>
+                <div class="audio-upload-hint">支持多选，点击 ▶ 播放本地音频</div>
+                <div class="now-playing" id="nowPlaying">未选择音频</div>
+                <audio id="audioPlayer" preload="metadata"></audio>
+            </section>
+
+            <!-- 闭关修炼 -->
+            <section class="glass-panel visible" id="panel15" aria-label="闭关修炼">
+                <div class="title-block">
+                    <h2 class="title-cn">闭关修炼</h2>
+                    <div class="title-en">MEDITATION</div>
+                </div>
+                <div class="pomodoro-container">
+                    <div class="pomodoro-ring" id="pomodoroRing">
+                        <svg viewBox="0 0 100 100" aria-hidden="true">
+                            <circle class="pomodoro-bg" cx="50" cy="50" r="45" />
+                            <circle class="pomodoro-progress" cx="50" cy="50" r="45" id="pomodoroProgress" />
+                        </svg>
+                        <div class="pomodoro-time" id="pomodoroTime" role="timer">25:00</div>
+                    </div>
+                    <div class="pomodoro-status" id="pomodoroStatus" aria-live="polite">未开始</div>
+                    <div class="pomodoro-controls">
+                        <button type="button" class="pomodoro-btn" id="pomodoroStart">开始</button>
+                        <button type="button" class="pomodoro-btn" id="pomodoroReset">重置</button>
+                    </div>
+                    <div class="pomodoro-modes">
+                        <button type="button" class="pomodoro-mode active" data-time="25">入定</button>
+                        <button type="button" class="pomodoro-mode" data-time="5">调息</button>
+                        <button type="button" class="pomodoro-mode" data-time="15">冥想</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 天象仪 -->
+            <section class="glass-panel visible" id="panel16" aria-label="天象仪">
+                <div class="title-block">
+                    <h2 class="title-cn">天象仪</h2>
+                    <div class="title-en">WEATHER</div>
+                </div>
+                <div class="weather-container" id="weatherContainer">
+                    <div class="weather-main">
+                        <div class="weather-icon" id="weatherIcon" aria-hidden="true">☀️</div>
+                        <div class="weather-temp" id="weatherTemp">--°</div>
+                    </div>
+                    <div class="weather-desc" id="weatherDesc">正在获取天象…</div>
+                    <div class="weather-details">
+                        <div class="weather-detail">
+                            <span class="detail-label">灵气</span>
+                            <span class="detail-value" id="weatherHumidity">--%</span>
+                        </div>
+                        <div class="weather-detail">
+                            <span class="detail-label">风向</span>
+                            <span class="detail-value" id="weatherWind">--</span>
+                        </div>
+                    </div>
+                    <div class="weather-xianxia" id="weatherXianxia">天机不可泄露</div>
+                    <div class="weather-actions">
+                        <button type="button" class="ghost-btn" id="weatherLocate" title="授权浏览器定位后显示当地天气">定位</button>
+                        <button type="button" class="ghost-btn" id="weatherRefresh" title="刷新天气">刷新</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 神行符 -->
+            <section class="glass-panel visible" id="panel17" aria-label="神行符">
+                <div class="title-block">
+                    <h2 class="title-cn">神行符</h2>
+                    <div class="title-en">SHORTCUTS</div>
+                </div>
+                <div class="shortcuts-grid" id="shortcutsGrid"></div>
+            </section>
+
+            <!-- 今日法语 -->
+            <section class="glass-panel visible" id="panel18" aria-label="今日法语">
+                <div class="title-block">
+                    <h2 class="title-cn">今日法语</h2>
+                    <div class="title-en">DAILY WISDOM</div>
+                </div>
+                <div class="wisdom-container" id="wisdomContainer">
+                    <div class="wisdom-text" id="wisdomText">道可道，非常道</div>
+                    <div class="wisdom-source" id="wisdomSource">—— 老子</div>
+                </div>
+            </section>
+
+            <!-- 灵力积累 -->
+            <section class="glass-panel visible" id="panel19" aria-label="灵力积累">
+                <div class="title-block">
+                    <h2 class="title-cn">灵力积累</h2>
+                    <div class="title-en">POWER COUNT</div>
+                </div>
+                <div class="power-container">
+                    <div class="power-display">
+                        <span class="power-number" id="clickCount">0</span>
+                        <span class="power-label">点</span>
+                    </div>
+                    <div class="power-bonus" id="powerBonus" aria-hidden="true">+1</div>
+                </div>
+            </section>
+
+            <!-- 炼金阵 -->
+            <section class="glass-panel visible" id="panel20" aria-label="炼金阵">
+                <div class="title-block">
+                    <h2 class="title-cn">炼金阵</h2>
+                    <div class="title-en">CONVERTER</div>
+                </div>
+                <div class="converter-tabs">
+                    <button type="button" class="converter-tab active" data-tab="converter">换算</button>
+                    <button type="button" class="converter-tab" data-tab="calculator">计算</button>
+                </div>
+                <!-- 单位换算 -->
+                <div class="converter-panel active" id="converterPanel">
+                    <div class="converter-container">
+                        <div class="converter-input-group">
+                            <label class="sr-only" for="convertInput">输入数值</label>
+                            <input type="text" inputmode="decimal" id="convertInput" class="converter-input" placeholder="数值" value="16" autocomplete="off">
+                            <label class="sr-only" for="convertType">选择换算类型</label>
+                            <select id="convertType" class="converter-select">
+                                <option value="px-rem">px → rem</option>
+                                <option value="rem-px">rem → px</option>
+                                <option value="deg-rad">° → rad</option>
+                                <option value="rad-deg">rad → °</option>
+                                <option value="c-f">°C → °F</option>
+                                <option value="f-c">°F → °C</option>
+                                <option value="km-mi">km → mi</option>
+                                <option value="mi-km">mi → km</option>
+                                <option value="kg-lb">kg → lb</option>
+                                <option value="lb-kg">lb → kg</option>
+                                <option value="m-ft">m → ft</option>
+                                <option value="ft-m">ft → m</option>
+                                <option value="b-kb">B → KB</option>
+                                <option value="kb-b">KB → B</option>
+                                <option value="mb-gb">MB → GB</option>
+                                <option value="gb-mb">GB → MB</option>
+                                <option value="dec-hex">10进制 → 16进制</option>
+                                <option value="hex-dec">16进制 → 10进制</option>
+                                <option value="dec-bin">10进制 → 2进制</option>
+                                <option value="bin-dec">2进制 → 10进制</option>
+                            </select>
+                        </div>
+                        <div class="converter-result" id="convertResult" aria-live="polite">16px = 1.0000rem</div>
+                    </div>
+                </div>
+                <!-- 计算器 -->
+                <div class="converter-panel" id="calculatorPanel">
+                    <div class="calculator-display">
+                        <label class="sr-only" for="calcDisplay">计算结果</label>
+                        <input type="text" id="calcDisplay" class="calc-display" readonly value="" placeholder="0">
+                    </div>
+                    <div class="calculator-buttons">
+                        <button type="button" class="calc-btn clear" data-action="clear" aria-label="清空">C</button>
+                        <button type="button" class="calc-btn backspace" data-action="backspace" aria-label="退格">⌫</button>
+                        <button type="button" class="calc-btn" data-key="(">(</button>
+                        <button type="button" class="calc-btn" data-key=")">)</button>
+                        <button type="button" class="calc-btn" data-key="7">7</button>
+                        <button type="button" class="calc-btn" data-key="8">8</button>
+                        <button type="button" class="calc-btn" data-key="9">9</button>
+                        <button type="button" class="calc-btn operator" data-key="/" aria-label="除以">÷</button>
+                        <button type="button" class="calc-btn" data-key="4">4</button>
+                        <button type="button" class="calc-btn" data-key="5">5</button>
+                        <button type="button" class="calc-btn" data-key="6">6</button>
+                        <button type="button" class="calc-btn operator" data-key="*" aria-label="乘以">×</button>
+                        <button type="button" class="calc-btn" data-key="1">1</button>
+                        <button type="button" class="calc-btn" data-key="2">2</button>
+                        <button type="button" class="calc-btn" data-key="3">3</button>
+                        <button type="button" class="calc-btn operator" data-key="-" aria-label="减去">−</button>
+                        <button type="button" class="calc-btn zero" data-key="0">0</button>
+                        <button type="button" class="calc-btn" data-key=".">.</button>
+                        <button type="button" class="calc-btn operator" data-key="+" aria-label="加上">+</button>
+                        <button type="button" class="calc-btn equals" data-action="equals" aria-label="等于">=</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 天网 -->
+            <section class="glass-panel visible" id="panel21" aria-label="天网">
+                <div class="title-block">
+                    <h2 class="title-cn">天网</h2>
+                    <div class="title-en">NETWORK INFO</div>
+                </div>
+                <div class="ip-container">
+                    <div class="ip-row">
+                        <span class="ip-label">IP地址</span>
+                        <span class="ip-value" id="ipAddress">查询中...</span>
+                    </div>
+                    <div class="ip-row">
+                        <span class="ip-label">地区</span>
+                        <span class="ip-value" id="ipRegion">--</span>
+                    </div>
+                    <div class="ip-row">
+                        <span class="ip-label">运营商</span>
+                        <span class="ip-value" id="ipIsp">--</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 虚空模式 -->
+            <section class="glass-panel visible" id="panel22" aria-label="虚空模式">
+                <div class="title-block">
+                    <h2 class="title-cn">虚空模式</h2>
+                    <div class="title-en">FOCUS MODE</div>
+                </div>
+                <div class="focus-container">
+                    <div class="focus-status" id="focusStatus" aria-live="polite">已关闭</div>
+                    <button type="button" class="focus-toggle" id="focusToggle">进入虚空</button>
+                    <div class="focus-hint">点击时间区域也可切换专注模式，按 Esc 退出</div>
+                </div>
+            </section>
+
+            <!-- 闭关时长 -->
+            <section class="glass-panel visible" id="panel23" aria-label="闭关时长">
+                <div class="title-block">
+                    <h2 class="title-cn">闭关时长</h2>
+                    <div class="title-en">UPTIME</div>
+                </div>
+                <div class="uptime-container">
+                    <div class="uptime-display">
+                        <span class="uptime-value" id="uptimeDays">0</span>
+                        <span class="uptime-unit">天</span>
+                    </div>
+                    <div class="uptime-display">
+                        <span class="uptime-value" id="uptimeHours">00</span>
+                        <span class="uptime-unit">时</span>
+                    </div>
+                    <div class="uptime-display">
+                        <span class="uptime-value" id="uptimeMins">00</span>
+                        <span class="uptime-unit">分</span>
+                    </div>
+                    <div class="uptime-display">
+                        <span class="uptime-value" id="uptimeSecs">00</span>
+                        <span class="uptime-unit">秒</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 灵符 -->
+            <section class="glass-panel visible" id="panel24" aria-label="灵符">
+                <div class="title-block">
+                    <h2 class="title-cn">灵符</h2>
+                    <div class="title-en">NOTES</div>
+                </div>
+                <div class="notes-container">
+                    <label class="sr-only" for="notesArea">灵符内容</label>
+                    <textarea id="notesArea" class="notes-area" placeholder="在此输入灵符内容..." maxlength="5000"></textarea>
+                    <div class="notes-actions">
+                        <button type="button" class="notes-btn" id="saveNotes">保存</button>
+                        <button type="button" class="notes-btn" id="clearNotes">清除</button>
+                    </div>
+                    <span id="notesStatus" class="font-status" role="status" aria-live="polite"></span>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <!-- 全局提示区域 -->
+    <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
+
+    <!-- 版权页脚 -->
+    <footer class="copyright-footer" id="copyrightFooter">
+        <div class="copyright-text">
+            <span>ORIGZ STUDIO &amp; ORIGIR</span> 出品 | QUANTUM ASCENSION SYSTEM V1.0
+        </div>
+    </footer>
+
+    <script defer src="assets/js/core.js"></script>
+    <script defer src="assets/js/data.js"></script>
+    <script defer src="assets/js/settings.js"></script>
+    <script defer src="assets/js/effects.js"></script>
+    <script defer src="assets/js/clock.js"></script>
+    <script defer src="assets/js/cultivation.js"></script>
+    <script defer src="assets/js/monitors.js"></script>
+    <script defer src="assets/js/shortcuts.js"></script>
+    <script defer src="assets/js/weather.js"></script>
+    <script defer src="assets/js/audio.js"></script>
+    <script defer src="assets/js/pomodoro.js"></script>
+    <script defer src="assets/js/tools.js"></script>
+    <script defer src="assets/js/ambient.js"></script>
+    <script defer src="assets/js/app.js"></script>
+</body>
+</html>

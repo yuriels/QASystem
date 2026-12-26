@@ -1,0 +1,418 @@
+/* ==========================================================================
+   量子飞升系统 · 组件增强 / 状态样式 / 响应式
+   本文件最后加载，用于在旧组件样式之上做统一修正与补充
+   ========================================================================== */
+
+/* ---------- 面板交互细节 ---------- */
+
+.glass-panel {
+    transition:
+        border-color 0.3s var(--ease),
+        box-shadow 0.3s var(--ease),
+        background 0.3s var(--ease),
+        transform 0.2s var(--ease-out);
+}
+
+.time-display {
+    white-space: nowrap;
+}
+
+.void-mode .glass-panel {
+    opacity: 0.12;
+    transition: opacity 0.5s var(--ease), transform 0.2s var(--ease-out);
+}
+
+.void-mode .glass-panel:hover,
+.void-mode .glass-panel:focus-within {
+    opacity: 1;
+}
+
+.void-mode .grid-bg {
+    opacity: 0.05;
+}
+
+.void-mode .time-display {
+    font-size: 6rem;
+}
+
+/* 专注模式：隐藏侧栏时钟放大 */
+.focus-mode .time-display {
+    font-size: 6.5rem;
+}
+
+.focus-mode .date-cn {
+    font-size: 2.1rem;
+}
+
+/* ---------- 按钮语义化后的外观重置 ---------- */
+
+button.settings-header {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+
+button.settings-header:hover {
+    background: rgba(var(--cyan-rgb), 0.05);
+}
+
+button.shortcut-item {
+    width: 100%;
+    min-width: 0;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+}
+
+.shortcut-name {
+    font-size: 0.68rem;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.shortcut-icon {
+    line-height: 1;
+}
+
+/* 空状态 */
+.empty-state {
+    text-align: center;
+    color: var(--cyan-dim);
+    padding: 18px 10px;
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+}
+
+/* ---------- 小型文本按钮（定位 / 刷新） ---------- */
+
+.weather-actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.ghost-btn {
+    padding: 3px 10px;
+    font-size: 0.62rem;
+    letter-spacing: 1px;
+    color: var(--cyan-dim);
+    background: transparent;
+    border: 1px solid var(--cyan-border);
+    cursor: pointer;
+    transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.ghost-btn:hover {
+    color: var(--cyan);
+    border-color: var(--cyan);
+    background: rgba(var(--cyan-rgb), 0.08);
+}
+
+.ghost-btn:disabled {
+    opacity: 0.5;
+    cursor: progress;
+}
+
+/* ---------- 设置表单校验提示 ---------- */
+
+.form-error {
+    display: block;
+    margin-top: 6px;
+    min-height: 1em;
+    font-size: 0.66rem;
+    color: var(--danger);
+    letter-spacing: 0.5px;
+}
+
+.shortcuts-actions {
+    display: none;
+}
+
+.shortcuts-actions.show {
+    display: flex;
+}
+
+.shortcuts-actions .settings-btn {
+    flex: 1;
+}
+
+.settings-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.settings-hint {
+    font-size: 0.68rem;
+    line-height: 1.6;
+    color: var(--cyan-dim);
+    margin-top: 6px;
+}
+
+/* ---------- 灵根资质容量文本 ---------- */
+
+#storageValue {
+    font-size: 1.35rem;
+    white-space: nowrap;
+}
+
+/* ---------- 天网 IP 长地址换行 ---------- */
+
+.ip-row {
+    gap: 12px;
+    align-items: flex-start;
+    min-width: 0;
+}
+
+.ip-label {
+    flex-shrink: 0;
+}
+
+.ip-value {
+    flex: 1;
+    min-width: 0;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+}
+
+/* ---------- 电池 / 温度状态 ---------- */
+
+.energy-orb {
+    transition: background 0.4s var(--ease), box-shadow 0.4s var(--ease);
+}
+
+.energy-orb.low {
+    background: radial-gradient(circle at 30% 30%, #ff4444, #220000);
+    box-shadow: 0 0 20px rgba(255, 68, 68, 0.5), inset 0 0 20px rgba(255, 68, 68, 0.3);
+}
+
+.energy-orb.charging {
+    animation: orbPulse 1.2s ease-in-out infinite;
+}
+
+/* ---------- 黄历日历 ---------- */
+
+.calendar-day.weekday {
+    color: var(--cyan);
+}
+
+.calendar-day.weekend {
+    color: var(--gold);
+}
+
+.calendar-day.other-month {
+    opacity: 0.25;
+}
+
+.calendar-day.today {
+    color: var(--void);
+    font-weight: 700;
+}
+
+.calendar-day.is-lunar-first {
+    border-color: var(--gold);
+}
+
+.calendar-head {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0 2px 6px;
+    font-family: var(--font-data);
+    font-size: 0.68rem;
+    color: var(--cyan-dim);
+}
+
+.calendar-head strong {
+    color: var(--cyan);
+    font-weight: 600;
+    letter-spacing: 2px;
+}
+
+/* ---------- 换算 / 计算器 ---------- */
+
+.converter-input.is-text {
+    letter-spacing: 1px;
+}
+
+.calc-btn.backspace {
+    color: var(--gold);
+}
+
+.calc-btn.equals {
+    grid-column: 1 / -1;
+}
+
+/* ---------- 音频播放器 ---------- */
+
+.player-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.audio-upload-hint {
+    margin-top: 6px;
+    font-size: 0.6rem;
+    color: var(--cyan-dim);
+    text-align: center;
+}
+
+/* ---------- 鼠标光晕（原内联样式迁移） ---------- */
+
+.cursor-trail {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--cyan);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 900;
+    opacity: 0;
+    margin: -10px 0 0 -10px;
+    box-shadow: 0 0 10px var(--cyan), 0 0 20px rgba(var(--cyan-rgb), 0.6);
+    transition: opacity 0.3s;
+}
+
+.settings-panel-header {
+    cursor: default;
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+    .cursor-trail {
+        display: none;
+    }
+}
+
+/* ---------- 启动完成后的入场 ---------- */
+
+/* 面板内容在启动遮罩下方始终就绪，遮罩淡出即可看到完整界面 */
+body.booted .container {
+    opacity: 1;
+}
+
+/* ==========================================================================
+   响应式
+   ========================================================================== */
+
+@media (max-width: 1360px) {
+    .container {
+        grid-template-columns: 280px minmax(0, 1fr) 280px;
+        gap: 20px;
+        padding: 24px;
+    }
+
+    .cyber-sidebar {
+        height: calc(100vh - 48px);
+        gap: 16px;
+    }
+
+    .time-display {
+        font-size: 4rem;
+        letter-spacing: 5px;
+    }
+
+    .date-cn {
+        font-size: 1.5rem;
+        letter-spacing: 4px;
+    }
+
+    .mandala {
+        width: 300px;
+        height: 300px;
+    }
+}
+
+@media (max-width: 1024px) {
+    body {
+        overflow-y: auto;
+    }
+
+    .container {
+        grid-template-columns: minmax(0, 1fr);
+        height: auto;
+        min-height: 100vh;
+        padding: 20px;
+        gap: 16px;
+    }
+
+    .center-panel {
+        order: -1;
+        min-height: 56vh;
+        padding: 30px 0;
+    }
+
+    .cyber-sidebar {
+        height: auto;
+        overflow: visible;
+        padding-right: 0;
+        padding-bottom: 0;
+    }
+
+    .cyber-sidebar::before,
+    .cyber-sidebar::after {
+        display: none;
+    }
+
+    .focus-mode .container {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .focus-mode .left-sidebar,
+    .focus-mode .right-sidebar {
+        display: none;
+    }
+
+    .time-display {
+        font-size: 3.4rem;
+    }
+
+    .focus-mode .time-display,
+    .void-mode .time-display {
+        font-size: 4rem;
+    }
+
+    .mandala {
+        width: 260px;
+        height: 260px;
+    }
+
+    .copyright-footer {
+        position: static;
+        opacity: 1;
+        transform: none;
+        background: transparent;
+    }
+
+    .copyright-footer:not(.visible) {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 14px;
+    }
+
+    .time-display {
+        font-size: 2.6rem;
+        letter-spacing: 3px;
+    }
+
+    .date-cn {
+        font-size: 1.25rem;
+        letter-spacing: 2px;
+    }
+
+    .glass-panel {
+        padding: 16px;
+    }
+}
