@@ -1,8 +1,9 @@
 /* ==========================================================================
    量子飞升系统 · 视觉特效
-   1. 背景特效（网格 / 八卦阵 / 赛博地脉 / 数据飞升 / 星云 / 量子波纹）
+   1. 氛围特效（无 / 星尘 / 八卦阵 / 赛博地脉 / 数据飞升 / 星云 / 量子波纹）
+      —— 全部绘制在透明画布上叠加于壁纸之上，不再遮挡照片
    2. 灵力波形（CPU / RAM / GPU 三块画布共用一个 requestAnimationFrame）
-   所有颜色实时读取当前主题的 CSS 变量，切换主题后立即生效
+   所有颜色实时读取当前色调的 CSS 变量，切换壁纸/色调后立即生效
    ========================================================================== */
 (function (window, document) {
     'use strict';
@@ -18,12 +19,10 @@
             return value ? value.trim() : fallback;
         }
         return {
-            cyan: v('--cyan', '#00F0FF'),
-            gold: v('--gold', '#FFD700'),
-            purple: v('--purple', '#bc13fe'),
-            cyanRgb: v('--cyan-rgb', '0, 240, 255'),
-            goldRgb: v('--gold-rgb', '255, 215, 0'),
-            purpleRgb: v('--purple-rgb', '188, 19, 254')
+            accent: v('--accent', '#8FD4FF'),
+            accent2: v('--accent-2', '#F0C987'),
+            accentRgb: v('--accent-rgb', '143, 212, 255'),
+            accent2Rgb: v('--accent-2-rgb', '240, 201, 135')
         };
     }
 
@@ -31,12 +30,8 @@
         return 'rgba(' + rgb + ', ' + alpha + ')';
     }
 
-    function rand(min, max) {
-        return min + Math.random() * (max - min);
-    }
-
     /* ======================================================================
-       一、背景特效
+       一、氛围特效
        ====================================================================== */
 
     var bg = {
@@ -46,7 +41,7 @@
         W: 0,
         H: 0,
         dpr: 1,
-        name: 'grid',
+        name: 'none',
         speed: 1,
         density: 2,
         time: 0,
@@ -60,7 +55,7 @@
         resizeBound: false
     };
 
-    var CANVAS_EFFECTS = ['bagua', 'leylines', 'ascension', 'nebula', 'wave'];
+    var CANVAS_EFFECTS = ['dust', 'bagua', 'leylines', 'ascension', 'nebula', 'wave'];
 
     function ensureCanvas() {
         if (bg.canvas) return;
@@ -95,58 +90,114 @@
         bg.stars = null;
     }
 
-    /* ---------- 八卦阵 ---------- */
+    /* ---------- 星尘：缓慢上浮的微光尘埃 ---------- */
+
+    function drawDust(t, dt) {
+        var ctx = bg.ctx, w = bg.W, h = bg.H, c = bg.colors;
+        var target = 26 * bg.density;
+        var step = dt * 60;
+        var i;
+
+        while (bg.particles.length < target) {
+            bg.particles.push({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                r: 0.6 + Math.random() * 1.8,
+                phase: Math.random() * Math.PI * 2,
+                speed: 0.15 + Math.random() * 0.35,
+                drift: (Math.random() - 0.5) * 0.15,
+                twinkle: 0.5 + Math.random() * 1.5,
+                warm: Math.random() > 0.72
+            });
+        }
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (i = 0; i < bg.particles.length; i++) {
+            var p = bg.particles[i];
+            p.y -= p.speed * bg.speed * step;
+            p.x += (Math.sin(t * 0.4 + p.phase) * 0.25 + p.drift) * bg.speed * step;
+            if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
+            if (p.x < -12) p.x = w + 12;
+            else if (p.x > w + 12) p.x = -12;
+
+            var pulse = 0.45 + 0.55 * Math.sin(t * p.twinkle + p.phase);
+            var alpha = 0.16 + 0.4 * Math.max(0, pulse);
+            var rgb = p.warm ? c.accent2Rgb : c.accentRgb;
+            var glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
+            glow.addColorStop(0, rgba(rgb, alpha));
+            glow.addColorStop(1, rgba(rgb, 0));
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r * 4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+
+    /* ---------- 八卦阵（细线版，叠在壁纸上） ---------- */
 
     function drawBagua(t) {
         var ctx = bg.ctx, w = bg.W, h = bg.H;
         var cx = w / 2, cy = h / 2;
         var minSide = Math.min(w, h);
         var c = bg.colors;
+        var i;
 
-        // 外圈
-        ctx.strokeStyle = rgba(c.cyanRgb, 0.3);
         ctx.lineWidth = 1;
+
+        // 外圈 8 段弧
         var outerR = minSide * 0.35;
-        for (var i = 0; i < 8; i++) {
+        ctx.strokeStyle = rgba(c.accentRgb, 0.22);
+        for (i = 0; i < 8; i++) {
             var a = (i / 8) * Math.PI * 2 + t * 0.5;
             ctx.beginPath();
             ctx.arc(cx, cy, outerR, a, a + Math.PI * 0.2);
             ctx.stroke();
         }
-        // 内圈
-        ctx.strokeStyle = rgba(c.goldRgb, 0.4);
+
+        // 内圈 6 段弧
         var innerR = minSide * 0.25;
-        for (var j = 0; j < 6; j++) {
-            var b = (j / 6) * Math.PI * 2 - t * 0.3;
+        ctx.strokeStyle = rgba(c.accent2Rgb, 0.28);
+        for (i = 0; i < 6; i++) {
+            var b = (i / 6) * Math.PI * 2 - t * 0.3;
             ctx.beginPath();
             ctx.arc(cx, cy, innerR, b, b + Math.PI * 0.25);
             ctx.stroke();
         }
-        // 中心太极光球
-        var centerR = minSide * 0.12;
+
+        // 中心：一圈极细的光环 + 很淡的光晕（不遮挡照片主体）
+        var centerR = minSide * 0.1;
         ctx.save();
         ctx.translate(cx, cy);
-        ctx.rotate(t * 0.2);
-        var gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, centerR);
-        gradient.addColorStop(0, rgba(c.cyanRgb, 0.8));
-        gradient.addColorStop(0.5, rgba(c.cyanRgb, 0.2));
-        gradient.addColorStop(1, rgba(c.goldRgb, 0.6));
+        var gradient = ctx.createRadialGradient(0, 0, centerR * 0.4, 0, 0, centerR * 1.6);
+        gradient.addColorStop(0, rgba(c.accentRgb, 0.1));
+        gradient.addColorStop(1, rgba(c.accentRgb, 0));
         ctx.fillStyle = gradient;
         ctx.beginPath();
-        ctx.arc(0, 0, centerR, 0, Math.PI * 2);
+        ctx.arc(0, 0, centerR * 1.6, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = rgba(c.accentRgb, 0.4);
+        ctx.beginPath();
+        ctx.arc(0, 0, centerR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.rotate(t * 0.2);
+        ctx.strokeStyle = rgba(c.accent2Rgb, 0.32);
+        ctx.beginPath();
+        ctx.arc(0, 0, centerR * 0.55, 0, Math.PI * 2);
+        ctx.stroke();
         ctx.restore();
 
         // 八卦符号
         var trigrams = ['☰', '☵', '☶', '☴', '☲', '☱', '☳', '☷'];
         ctx.font = '16px monospace';
-        ctx.fillStyle = rgba(c.cyanRgb, 0.5);
+        ctx.fillStyle = rgba(c.accentRgb, 0.42);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         var textR = minSide * 0.3;
-        for (var k = 0; k < 8; k++) {
-            var angle = (k / 8) * Math.PI * 2 + t * 0.5;
-            ctx.fillText(trigrams[k], cx + Math.cos(angle) * textR, cy + Math.sin(angle) * textR);
+        for (i = 0; i < 8; i++) {
+            var angle = (i / 8) * Math.PI * 2 + t * 0.5;
+            ctx.fillText(trigrams[i], cx + Math.cos(angle) * textR, cy + Math.sin(angle) * textR);
         }
         ctx.textAlign = 'start';
         ctx.textBaseline = 'alphabetic';
@@ -174,7 +225,7 @@
             });
         }
 
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.2;
         for (i = bg.particles.length - 1; i >= 0; i--) {
             var p = bg.particles[i];
             p.px = p.x;
@@ -196,8 +247,8 @@
             var tailX = p.x - Math.cos(p.angle) * 14;
             var tailY = p.y - Math.sin(p.angle) * 14;
             var grad = ctx.createLinearGradient(tailX, tailY, p.x, p.y);
-            grad.addColorStop(0, rgba(c.purpleRgb, 0));
-            grad.addColorStop(1, rgba(c.purpleRgb, p.life * 0.8));
+            grad.addColorStop(0, rgba(c.accent2Rgb, 0));
+            grad.addColorStop(1, rgba(c.accent2Rgb, p.life * 0.65));
             ctx.strokeStyle = grad;
             ctx.beginPath();
             ctx.moveTo(tailX, tailY);
@@ -205,9 +256,9 @@
             ctx.stroke();
 
             var glow = 0.5 + Math.sin(t * 3 + p.nodePhase) * 0.5;
-            ctx.fillStyle = rgba(c.cyanRgb, p.life * glow);
+            ctx.fillStyle = rgba(c.accentRgb, p.life * glow * 0.85);
             ctx.beginPath();
-            ctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2);
+            ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
             ctx.fill();
         }
     }
@@ -221,18 +272,18 @@
         var step = dt * 60;
         var i;
 
-        if (!bg.sprites.gold) {
+        if (!bg.sprites.glow) {
             var sprite = document.createElement('canvas');
             sprite.width = 64;
             sprite.height = 64;
             var sctx = sprite.getContext('2d');
             var g = sctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-            g.addColorStop(0, rgba(c.goldRgb, 0.9));
-            g.addColorStop(0.45, rgba(c.goldRgb, 0.3));
-            g.addColorStop(1, rgba(c.goldRgb, 0));
+            g.addColorStop(0, rgba(c.accent2Rgb, 0.9));
+            g.addColorStop(0.45, rgba(c.accent2Rgb, 0.3));
+            g.addColorStop(1, rgba(c.accent2Rgb, 0));
             sctx.fillStyle = g;
             sctx.fillRect(0, 0, 64, 64);
-            bg.sprites.gold = sprite;
+            bg.sprites.glow = sprite;
         }
 
         while (bg.particles.length < target) {
@@ -259,22 +310,15 @@
                 p.x = Math.random() * w;
             }
             var r = p.size * 1.8;
-            ctx.globalAlpha = p.opacity;
-            ctx.drawImage(bg.sprites.gold, p.x - r, p.y - r, r * 2, r * 2);
-            ctx.fillStyle = c.gold;
+            ctx.globalAlpha = p.opacity * 0.6;
+            ctx.drawImage(bg.sprites.glow, p.x - r, p.y - r, r * 2, r * 2);
+            ctx.fillStyle = c.accent2;
             ctx.font = p.size + 'px "Ma Shan Zheng", serif';
             ctx.fillText(p.char, p.x, p.y);
         }
         ctx.globalAlpha = 1;
         ctx.textAlign = 'start';
         ctx.textBaseline = 'alphabetic';
-
-        // 底部雾气
-        var fog = ctx.createLinearGradient(0, h - 100, 0, h);
-        fog.addColorStop(0, rgba(c.goldRgb, 0));
-        fog.addColorStop(1, rgba(c.goldRgb, 0.1 + Math.sin(t) * 0.05));
-        ctx.fillStyle = fog;
-        ctx.fillRect(0, h - 100, w, 100);
     }
 
     /* ---------- 星云 ---------- */
@@ -300,10 +344,10 @@
         var step = dt * 60;
         var i;
 
-        if (!bg.sprites.nebulaCyan || bg.sprites.nebulaTheme !== c.cyanRgb) {
-            bg.sprites.nebulaCyan = makeCloudSprite(c.cyanRgb);
-            bg.sprites.nebulaPurple = makeCloudSprite(c.purpleRgb);
-            bg.sprites.nebulaTheme = c.cyanRgb;
+        if (!bg.sprites.nebulaAccent || bg.sprites.nebulaTheme !== c.accentRgb) {
+            bg.sprites.nebulaAccent = makeCloudSprite(c.accentRgb);
+            bg.sprites.nebulaAccent2 = makeCloudSprite(c.accent2Rgb);
+            bg.sprites.nebulaTheme = c.accentRgb;
         }
 
         while (bg.particles.length < target) {
@@ -311,13 +355,15 @@
                 x: Math.random() * w,
                 y: Math.random() * h,
                 radius: 100 + Math.random() * 200,
-                color: Math.random() > 0.5 ? 'purple' : 'cyan',
+                color: Math.random() > 0.5 ? 'accent2' : 'accent',
                 vx: (Math.random() - 0.5) * 0.2,
                 vy: (Math.random() - 0.5) * 0.2,
-                opacity: 0.08 + Math.random() * 0.14
+                opacity: 0.05 + Math.random() * 0.09
             });
         }
 
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
         for (i = 0; i < bg.particles.length; i++) {
             var p = bg.particles[i];
             p.x += p.vx * bg.speed * step;
@@ -328,9 +374,10 @@
             if (p.y > h + p.radius) p.y = -p.radius;
 
             ctx.globalAlpha = p.opacity;
-            var sprite = p.color === 'cyan' ? bg.sprites.nebulaCyan : bg.sprites.nebulaPurple;
+            var sprite = p.color === 'accent' ? bg.sprites.nebulaAccent : bg.sprites.nebulaAccent2;
             ctx.drawImage(sprite, p.x - p.radius, p.y - p.radius, p.radius * 2, p.radius * 2);
         }
+        ctx.restore();
         ctx.globalAlpha = 1;
 
         // 星星
@@ -362,13 +409,13 @@
         var lines = 24 * bg.density;
         var i, x;
 
+        ctx.lineWidth = 1;
         for (i = 0; i < lines; i++) {
             var y = (i / lines) * h;
             var amplitude = 20 + Math.sin(i * 0.5) * 15;
             var frequency = 0.01 + i * 0.001;
             ctx.beginPath();
-            ctx.strokeStyle = rgba(c.cyanRgb, 0.1 + Math.sin(i * 0.3 + t) * 0.05);
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = rgba(c.accentRgb, 0.07 + Math.sin(i * 0.3 + t) * 0.035);
             for (x = 0; x <= w; x += 12) {
                 var waveY = y + Math.sin(x * frequency + t * 2) * amplitude;
                 if (x === 0) ctx.moveTo(x, waveY);
@@ -377,22 +424,26 @@
             ctx.stroke();
         }
 
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
         for (i = 0; i < 20; i++) {
             var px = w / 2 + Math.cos(t + i * 0.5) * (w * 0.3);
             var py = h / 2 + Math.sin(t * 1.3 + i * 0.7) * (h * 0.2);
             var size = 3 + Math.sin(t * 3 + i) * 2;
             var gradient = ctx.createRadialGradient(px, py, 0, px, py, size * 3);
-            gradient.addColorStop(0, rgba(c.cyanRgb, 0.8));
-            gradient.addColorStop(0.5, rgba(c.cyanRgb, 0.2));
-            gradient.addColorStop(1, rgba(c.cyanRgb, 0));
+            gradient.addColorStop(0, rgba(c.accentRgb, 0.55));
+            gradient.addColorStop(0.5, rgba(c.accentRgb, 0.15));
+            gradient.addColorStop(1, rgba(c.accentRgb, 0));
             ctx.fillStyle = gradient;
             ctx.beginPath();
             ctx.arc(px, py, size * 3, 0, Math.PI * 2);
             ctx.fill();
         }
+        ctx.restore();
     }
 
     var EFFECT_DRAWERS = {
+        dust: drawDust,
         bagua: drawBagua,
         leylines: drawLeyLines,
         ascension: drawAscension,
@@ -427,7 +478,7 @@
     function applyBackground(params) {
         ensureCanvas();
         params = params || {};
-        var nextName = params.name || 'grid';
+        var nextName = params.name || 'none';
         var nextSpeed = typeof params.speed === 'number' ? params.speed : 1;
         var nextDensity = typeof params.density === 'number' ? params.density : 2;
         var sameEffect = nextName === bg.name && CANVAS_EFFECTS.indexOf(nextName) >= 0 && bg.canvas.style.display !== 'none';
@@ -441,8 +492,8 @@
             bg.speed = nextSpeed;
             bg.density = nextDensity;
             bg.colors = readThemeColors();
-            bg.sprites.gold = null;
-            bg.sprites.nebulaCyan = null;
+            bg.sprites.glow = null;
+            bg.sprites.nebulaAccent = null;
             if (QA.reducedMotion()) {
                 drawBgFrame(0);
             } else if (!bg.running) {
@@ -457,8 +508,8 @@
         bg.speed = nextSpeed;
         bg.density = nextDensity;
         bg.colors = readThemeColors();
-        bg.sprites.gold = null;      // 主题变化后需要重建
-        bg.sprites.nebulaCyan = null;
+        bg.sprites.glow = null;      // 主题变化后需要重建
+        bg.sprites.nebulaAccent = null;
 
         // 清理旧特效
         stopBgLoop();
@@ -468,8 +519,6 @@
         bg.lastTs = 0;
         if (bg.gridBg) {
             CANVAS_EFFECTS.forEach(function (n) { bg.gridBg.classList.remove(n + '-effect'); });
-            bg.gridBg.style.background = '';
-            bg.gridBg.style.backgroundImage = '';
         }
         bg.canvas.style.display = 'none';
         bg.ctx.clearRect(0, 0, bg.W, bg.H);
@@ -511,7 +560,7 @@
 
     function Waveform(canvasId, colorVar) {
         this.canvas = document.getElementById(canvasId);
-        this.colorVar = colorVar; // '--cyan' / '--purple' / '--gold'
+        this.colorVar = colorVar; // '--accent' / '--accent-2' / '--ink'
         this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
         this.points = [];
         this.maxPoints = 100;
@@ -521,7 +570,7 @@
         this.pulsePhase = 0;
         this.cssWidth = 0;
         this.dpr = 1;
-        this.cssHeight = 80;
+        this.cssHeight = 44;
         for (var i = 0; i < this.maxPoints; i++) this.points.push(0);
         this.refreshTheme();
         this.resize();
@@ -529,7 +578,7 @@
 
     Waveform.prototype.refreshTheme = function () {
         var style = window.getComputedStyle(document.documentElement);
-        this.color = (style.getPropertyValue(this.colorVar) || '#00F0FF').trim();
+        this.color = (style.getPropertyValue(this.colorVar) || '#8FD4FF').trim();
     };
 
     Waveform.prototype.resize = function () {
@@ -599,10 +648,10 @@
 
         // 宽光晕
         ctx.beginPath();
-        ctx.strokeStyle = this.color + '40';
-        ctx.lineWidth = 5;
+        ctx.strokeStyle = this.color + '30';
+        ctx.lineWidth = 4;
         ctx.lineJoin = 'bevel';
-        ctx.shadowBlur = 12;
+        ctx.shadowBlur = 10;
         ctx.shadowColor = this.color;
         for (i = 0; i < this.points.length; i++) {
             x = i * stepX;
@@ -615,9 +664,9 @@
         // 主线
         ctx.beginPath();
         ctx.strokeStyle = gradient;
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 1.8;
         ctx.lineJoin = 'bevel';
-        ctx.shadowBlur = 10;
+        ctx.shadowBlur = 8;
         for (i = 0; i < this.points.length; i++) {
             x = i * stepX;
             y = centerY - this.points[i];
@@ -628,7 +677,7 @@
 
         // 中线
         ctx.beginPath();
-        ctx.strokeStyle = this.color + '20';
+        ctx.strokeStyle = this.color + '1c';
         ctx.lineWidth = 1;
         ctx.shadowBlur = 0;
         ctx.moveTo(0, centerY);
@@ -642,9 +691,9 @@
         rafId: null,
         init: function () {
             this.list = [
-                new Waveform('wave-cpu', '--cyan'),
-                new Waveform('wave-ram', '--purple'),
-                new Waveform('wave-gpu', '--gold')
+                new Waveform('wave-cpu', '--accent'),
+                new Waveform('wave-ram', '--accent-2'),
+                new Waveform('wave-gpu', '--ink')
             ];
             this.keys = ['cpu', 'ram', 'gpu'];
             if (this.list.some(function (w) { return w.canvas; }) && !QA.reducedMotion()) {
@@ -669,7 +718,12 @@
         invalidateSize: function () {
             var self = this;
             window.requestAnimationFrame(function () {
-                self.list.forEach(function (w) { if (w.canvas && w.isVisible()) { w.resize(); w.draw(); } });
+                self.list.forEach(function (w) {
+                    if (w.canvas && w.isVisible()) {
+                        w.resize();
+                        w.draw();
+                    }
+                });
             });
         }
     };
@@ -677,13 +731,8 @@
     QA.register('effects', function () {
         ensureCanvas();
         waveforms.init();
-        // 初始状态（若 settings 模块尚未派发）
-        if (!bg.running && bg.name === 'grid') {
-            var s = QA.settings.get();
-            if (s.bgEffect !== 'grid') {
-                applyBackground({ name: s.bgEffect, speed: s.effectSpeed, density: s.effectDensity });
-            }
-        }
+        var s = QA.settings.get();
+        applyBackground({ name: s.bgEffect, speed: s.effectSpeed, density: s.effectDensity });
     });
 
     QA.waveforms = waveforms;

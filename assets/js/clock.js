@@ -10,10 +10,12 @@
     var $ = QA.$;
 
     var WEEKDAYS_CN = ['日', '一', '二', '三', '四', '五', '六'];
-    var timeEl, dateCnEl, dateEnEl;
+    var timeMainEl, timeSecEl, timePeriodEl, dateCnEl, dateEnEl, orbitEl;
     var timer = null;
     var lunarFormatter = null;
     var lunarYearFormatter = null;
+
+    var SVG_NS = 'http://www.w3.org/2000/svg';
 
     try {
         lunarFormatter = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', { month: 'long', day: 'numeric' });
@@ -62,20 +64,27 @@
     function pad(n) { return n < 10 ? '0' + n : String(n); }
 
     function update() {
-        if (!timeEl) return;
+        if (!timeMainEl) return;
         var now = new Date();
         var settings = QA.settings.get();
         var hours = now.getHours();
         var minutes = pad(now.getMinutes());
         var seconds = pad(now.getSeconds());
+        var mainText;
 
         if (settings.timeFormat === '12') {
-            var period = hours >= 12 ? 'PM' : 'AM';
             var h12 = hours % 12 || 12;
-            timeEl.textContent = h12 + ':' + minutes + ':' + seconds + ' ' + period;
+            mainText = h12 + ':' + minutes;
+            if (timePeriodEl) {
+                timePeriodEl.textContent = hours >= 12 ? 'PM' : 'AM';
+                timePeriodEl.hidden = false;
+            }
         } else {
-            timeEl.textContent = pad(hours) + ':' + minutes + ':' + seconds;
+            mainText = pad(hours) + ':' + minutes;
+            if (timePeriodEl) timePeriodEl.hidden = true;
         }
+        if (timeMainEl.textContent !== mainText) timeMainEl.textContent = mainText;
+        if (timeSecEl && timeSecEl.textContent !== seconds) timeSecEl.textContent = seconds;
 
         var lunar = getLunar(now);
         if (settings.dateFormat === 'EN') {
@@ -98,7 +107,50 @@
         timer = window.setTimeout(tick, delay);
     }
 
-    QA.on('clock:change', function () { if (timeEl) update(); });
+    /* ---------------- 观星台轨道环：同心细环 + 60 刻度 + 四方菱形 ---------------- */
+
+    function svgNode(tag, attrs) {
+        var node = document.createElementNS(SVG_NS, tag);
+        Object.keys(attrs).forEach(function (key) { node.setAttribute(key, attrs[key]); });
+        return node;
+    }
+
+    function buildOrbit() {
+        if (!orbitEl) return;
+        QA.clear(orbitEl);
+        var c = 300;
+        var i;
+
+        orbitEl.appendChild(svgNode('circle', { class: 'ring ring-faint', cx: c, cy: c, r: 292 }));
+        orbitEl.appendChild(svgNode('circle', { class: 'ring ring-dash', cx: c, cy: c, r: 262 }));
+        orbitEl.appendChild(svgNode('circle', { class: 'ring ring-inner', cx: c, cy: c, r: 196 }));
+
+        // 60 分钟刻度：每 5 格加长并用强调色
+        for (i = 0; i < 60; i++) {
+            var major = i % 5 === 0;
+            var angle = (i / 60) * Math.PI * 2 - Math.PI / 2;
+            var r1 = 292;
+            var r2 = major ? 276 : 284;
+            orbitEl.appendChild(svgNode('line', {
+                class: 'tick' + (major ? ' tick-major' : ''),
+                x1: (c + Math.cos(angle) * r1).toFixed(2),
+                y1: (c + Math.sin(angle) * r1).toFixed(2),
+                x2: (c + Math.cos(angle) * r2).toFixed(2),
+                y2: (c + Math.sin(angle) * r2).toFixed(2)
+            }));
+        }
+
+        // 四方菱形标记（东 / 南 / 西 / 北）
+        [[c, 8], [592, c], [c, 592], [8, c]].forEach(function (pt) {
+            var s = 4.5;
+            orbitEl.appendChild(svgNode('polygon', {
+                class: 'marker',
+                points: pt[0] + ',' + (pt[1] - s) + ' ' + (pt[0] + s) + ',' + pt[1] + ' ' + pt[0] + ',' + (pt[1] + s) + ' ' + (pt[0] - s) + ',' + pt[1]
+            }));
+        });
+    }
+
+    QA.on('clock:change', function () { if (timeMainEl) update(); });
 
     QA.clock = {
         getLunar: getLunar,
@@ -106,9 +158,13 @@
     };
 
     QA.register('clock', function () {
-        timeEl = $('#timeDisplay');
+        timeMainEl = $('#timeMain');
+        timeSecEl = $('#timeSec');
+        timePeriodEl = $('#timePeriod');
+        orbitEl = $('#orbitRings');
         dateCnEl = $('#dateCn');
         dateEnEl = $('#dateEn');
+        buildOrbit();
         update();
         if (timer) window.clearTimeout(timer);
         tick();

@@ -13,12 +13,14 @@
     <meta property="og:description" content="赛博修仙风格动态壁纸，集成系统监控、音乐可视化等多功能 HUD 界面">
     <meta property="og:type" content="website">
     <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#05070d">
     <!-- 内容安全策略：只允许加载本站脚本与样式，外部连接仅限天气 / 定位 / 诗句 / IP 查询接口 -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://nominatim.openstreetmap.org https://v1.hitokoto.cn https://ipwho.is https://ipapi.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2302040A'/%3E%3Ctext x='32' y='46' font-size='44' text-anchor='middle' fill='%2300F0FF'%3E%E2%98%AF%3C/text%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230A0F1C'/%3E%3Ctext x='32' y='46' font-size='44' text-anchor='middle' fill='%238FD4FF'%3E%E2%98%AF%3C/text%3E%3C/svg%3E">
+    <link rel="preload" as="image" href="assets/images/backgrounds/cloudsea.jpg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Exo+2:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/base.css">
     <link rel="stylesheet" href="assets/css/effects.css">
     <link rel="stylesheet" href="assets/css/layout.css">
@@ -28,13 +30,22 @@
 </head>
 <body>
     <noscript>
-        <p style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#00F0FF;background:#02040A;z-index:9999;">量子飞升系统需要启用 JavaScript 才能运行。</p>
+        <p style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#8FD4FF;background:#05070D;z-index:9999;font-family:sans-serif;">量子飞升系统需要启用 JavaScript 才能运行。</p>
     </noscript>
 
     <!-- 启动画面 -->
     <div class="boot-overlay" id="bootOverlay" role="status" aria-label="系统初始化中">
-        <div class="boot-text">SYSTEM INITIALIZING</div>
+        <div class="boot-mark" aria-hidden="true">☯</div>
+        <div class="boot-title">量子飞升</div>
+        <div class="boot-text">QUANTUM ASCENSION SYSTEM</div>
         <div class="boot-line" id="bootLine"></div>
+    </div>
+
+    <!-- 壁纸图层：双图层交叉淡入 -->
+    <div class="wallpaper" id="wallpaper" aria-hidden="true">
+        <div class="wallpaper-slide is-active" id="wallpaperA" style="background-image: url('assets/images/backgrounds/cloudsea.jpg'); background-position: center 45%;"></div>
+        <div class="wallpaper-slide" id="wallpaperB"></div>
+        <div class="wallpaper-scrim"></div>
     </div>
 
     <!-- 背景层 -->
@@ -121,7 +132,7 @@
             </section>
 
             <!-- 电池 -->
-            <section class="glass-panel visible" id="panel7" aria-label="丹田元气 电池">
+            <section class="glass-panel" id="panel7" aria-label="丹田元气 电池">
                 <div class="title-block">
                     <h2 class="title-cn">丹田元气</h2>
                     <div class="title-en">DANTIAN ENERGY</div>
@@ -131,7 +142,7 @@
             </section>
 
             <!-- 存储 -->
-            <section class="glass-panel visible" id="panel8" aria-label="灵根资质 磁盘">
+            <section class="glass-panel" id="panel8" aria-label="灵根资质 磁盘">
                 <div class="title-block">
                     <h2 class="title-cn">灵根资质</h2>
                     <div class="title-en">SPIRIT ROOT</div>
@@ -142,7 +153,7 @@
             </section>
 
             <!-- 温度 -->
-            <section class="glass-panel visible" id="panel9" aria-label="鼎火温度">
+            <section class="glass-panel" id="panel9" aria-label="鼎火温度">
                 <div class="title-block">
                     <h2 class="title-cn">鼎火温度</h2>
                     <div class="title-en">CORE TEMP</div>
@@ -154,7 +165,7 @@
             </section>
 
             <!-- 进程 -->
-            <section class="glass-panel visible" id="panel10" aria-label="神魂线程">
+            <section class="glass-panel" id="panel10" aria-label="神魂线程">
                 <div class="title-block">
                     <h2 class="title-cn">神魂线程</h2>
                     <div class="title-en">SOUL THREADS</div>
@@ -165,18 +176,9 @@
 
         <!-- 中央区域 -->
         <main class="center-panel">
-            <svg class="mandala" viewBox="0 0 200 200" aria-hidden="true">
-                <g fill="none" stroke="rgba(0, 240, 255, 0.3)" stroke-width="0.5">
-                    <circle cx="100" cy="100" r="90"/>
-                    <circle cx="100" cy="100" r="70"/>
-                    <circle cx="100" cy="100" r="50"/>
-                    <circle cx="100" cy="100" r="30"/>
-                    <polygon points="100,10 190,55 190,145 100,190 10,145 10,55"/>
-                    <polygon points="100,25 175,62.5 175,137.5 100,175 25,137.5 25,62.5"/>
-                </g>
-            </svg>
+            <svg class="orbit" id="orbitRings" viewBox="0 0 600 600" aria-hidden="true"></svg>
             <div class="clock-container">
-                <div class="time-display" id="timeDisplay" role="timer" aria-live="off">00:00:00</div>
+                <div class="time-display" id="timeDisplay" role="timer" aria-live="off"><span class="t-main" id="timeMain">00:00</span><span class="t-sec" id="timeSec">00</span><span class="t-period" id="timePeriod" hidden>AM</span></div>
                 <div class="date-display">
                     <div class="date-cn" id="dateCn">加载中…</div>
                     <div class="date-en" id="dateEn">&nbsp;</div>
@@ -191,7 +193,7 @@
         <!-- 右侧栏 -->
         <aside class="right-sidebar cyber-sidebar" id="rightSidebar" aria-label="环境与工具面板">
             <!-- 网络 -->
-            <section class="glass-panel visible" id="panel4" aria-label="神识连接">
+            <section class="glass-panel" id="panel4" aria-label="神识连接">
                 <div class="title-block">
                     <h2 class="title-cn">神识连接</h2>
                     <div class="title-en">LINK STATUS</div>
@@ -220,7 +222,7 @@
             </section>
 
             <!-- 天象监测 -->
-            <section class="glass-panel visible" id="panel5" aria-label="天象监测">
+            <section class="glass-panel" id="panel5" aria-label="天象监测">
                 <div class="title-block">
                     <h2 class="title-cn">天象监测</h2>
                     <div class="title-en">SKY SECTOR</div>
@@ -252,6 +254,52 @@
                     <button type="button" class="settings-collapse-btn" id="settingsCollapseBtn" title="折叠/展开" aria-controls="settingsPanelContent" aria-expanded="false" aria-label="展开设置面板">+</button>
                 </div>
                 <div class="settings-panel-content" id="settingsPanelContent">
+
+                    <!-- 背景壁纸 -->
+                    <div class="settings-section">
+                        <button type="button" class="settings-header" data-section="wallpaper" aria-expanded="true">
+                            <span class="settings-label">
+                                <span class="title-cn" style="font-size: 0.9rem;">背景壁纸</span>
+                                <span class="title-en" style="font-size: 0.5rem;">WALLPAPER</span>
+                            </span>
+                            <span class="settings-toggle-icon" aria-hidden="true">▼</span>
+                        </button>
+                        <div class="settings-section-content">
+                            <div class="wallpaper-options" id="wallpaperOptions" role="radiogroup" aria-label="背景壁纸">
+                                <label class="wallpaper-option" data-wallpaper="cloudsea">
+                                    <input type="radio" name="wallpaper" value="cloudsea" checked />
+                                    <img src="assets/images/backgrounds/cloudsea-thumb.jpg" alt="" loading="lazy" width="320" height="180" />
+                                    <span class="wp-name">云海仙山</span>
+                                </label>
+                                <label class="wallpaper-option" data-wallpaper="guilin">
+                                    <input type="radio" name="wallpaper" value="guilin" />
+                                    <img src="assets/images/backgrounds/guilin-thumb.jpg" alt="" loading="lazy" width="320" height="180" />
+                                    <span class="wp-name">山水夜境</span>
+                                </label>
+                                <label class="wallpaper-option" data-wallpaper="neon">
+                                    <input type="radio" name="wallpaper" value="neon" />
+                                    <img src="assets/images/backgrounds/neon-thumb.jpg" alt="" loading="lazy" width="320" height="180" />
+                                    <span class="wp-name">赛博夜城</span>
+                                </label>
+                                <label class="wallpaper-option" data-wallpaper="greatwall">
+                                    <input type="radio" name="wallpaper" value="greatwall" />
+                                    <img src="assets/images/backgrounds/greatwall-thumb.jpg" alt="" loading="lazy" width="320" height="180" />
+                                    <span class="wp-name">长城破晓</span>
+                                </label>
+                                <label class="wallpaper-option" data-wallpaper="starfield">
+                                    <input type="radio" name="wallpaper" value="starfield" />
+                                    <img src="assets/images/backgrounds/starfield-thumb.jpg" alt="" loading="lazy" width="320" height="180" />
+                                    <span class="wp-name">璀璨星河</span>
+                                </label>
+                                <label class="wallpaper-option" data-wallpaper="peaks">
+                                    <input type="radio" name="wallpaper" value="peaks" />
+                                    <img src="assets/images/backgrounds/peaks-thumb.jpg" alt="" loading="lazy" width="320" height="180" />
+                                    <span class="wp-name">雪岭云峰</span>
+                                </label>
+                            </div>
+                            <div class="settings-hint">6 张 4K（3840×2160）实景摄影，均为 CC0 公共领域素材；切换壁纸会同步匹配推荐色调。</div>
+                        </div>
+                    </div>
 
                     <!-- 时间格式 -->
                     <div class="settings-section">
@@ -313,10 +361,10 @@
                                 <label class="settings-toggle"><input type="checkbox" id="toggleCPU" checked /><span>CPU</span></label>
                                 <label class="settings-toggle"><input type="checkbox" id="toggleRAM" checked /><span>RAM</span></label>
                                 <label class="settings-toggle"><input type="checkbox" id="toggleGPU" checked /><span>GPU</span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="toggleBattery" checked /><span>电池</span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="toggleStorage" checked /><span>存储</span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="toggleTemp" checked /><span>温度</span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="toggleProcess" checked /><span>进程</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleBattery" /><span>电池</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleStorage" /><span>存储</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleTemp" /><span>温度</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleProcess" /><span>进程</span></label>
                                 <label class="settings-toggle"><input type="checkbox" id="toggleCultivation" checked /><span>修为</span></label>
                             </div>
                         </div>
@@ -333,21 +381,21 @@
                         </button>
                         <div class="settings-section-content">
                             <div class="settings-toggles">
-                                <label class="settings-toggle"><input type="checkbox" id="toggleNetwork" checked /><span>网络</span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="toggleWeather" checked /><span>天气</span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="toggleCrypto" checked /><span>行情</span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="toggleCalendar" checked /><span>日历</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleNetwork" /><span>网络</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleWeather" /><span>天气</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleCrypto" /><span>行情</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleCalendar" /><span>日历</span></label>
                                 <label class="settings-toggle"><input type="checkbox" id="toggleAudio" checked /><span>音频</span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="togglePomodoro" checked /><span>闭关</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="togglePomodoro" /><span>闭关</span></label>
                                 <label class="settings-toggle"><input type="checkbox" id="toggleWeatherNew" checked /><span>天象</span></label>
                                 <label class="settings-toggle"><input type="checkbox" id="toggleShortcuts" checked /><span>神行</span></label>
                                 <label class="settings-toggle"><input type="checkbox" id="toggleWisdom" checked /><span>法语</span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="togglePower" checked /><span>灵力</span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="toggleConverter" checked /><span>炼金</span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="toggleIP" checked /><span>天网</span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="toggleFocus" checked /><span>虚空</span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="toggleUptime" checked /><span>时长</span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="toggleNotes" checked /><span>灵符</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="togglePower" /><span>灵力</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleConverter" /><span>炼金</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleIP" /><span>天网</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleFocus" /><span>虚空</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleUptime" /><span>时长</span></label>
+                                <label class="settings-toggle"><input type="checkbox" id="toggleNotes" /><span>灵符</span></label>
                             </div>
                         </div>
                     </div>
@@ -356,8 +404,8 @@
                     <div class="settings-section">
                         <button type="button" class="settings-header" data-section="theme" aria-expanded="true">
                             <span class="settings-label">
-                                <span class="title-cn" style="font-size: 0.9rem;">主题切换</span>
-                                <span class="title-en" style="font-size: 0.5rem;">THEME</span>
+                                <span class="title-cn" style="font-size: 0.9rem;">色调主题</span>
+                                <span class="title-en" style="font-size: 0.5rem;">TONE</span>
                             </span>
                             <span class="settings-toggle-icon" aria-hidden="true">▼</span>
                         </button>
@@ -366,12 +414,12 @@
                                 <label class="theme-option" data-theme="cyber">
                                     <input type="radio" name="theme" value="cyber" checked />
                                     <div class="theme-preview theme-cyber"></div>
-                                    <span>赛博</span>
+                                    <span>天青</span>
                                 </label>
                                 <label class="theme-option" data-theme="matrix">
                                     <input type="radio" name="theme" value="matrix" />
                                     <div class="theme-preview theme-matrix"></div>
-                                    <span>矩阵</span>
+                                    <span>翠微</span>
                                 </label>
                                 <label class="theme-option" data-theme="neon">
                                     <input type="radio" name="theme" value="neon" />
@@ -381,43 +429,44 @@
                                 <label class="theme-option" data-theme="void">
                                     <input type="radio" name="theme" value="void" />
                                     <div class="theme-preview theme-void"></div>
-                                    <span>虚空</span>
+                                    <span>紫微</span>
                                 </label>
                                 <label class="theme-option" data-theme="plasma">
                                     <input type="radio" name="theme" value="plasma" />
                                     <div class="theme-preview theme-plasma"></div>
-                                    <span>等离子</span>
+                                    <span>鎏金</span>
                                 </label>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 背景特效 -->
+                    <!-- 氛围特效 -->
                     <div class="settings-section">
                         <button type="button" class="settings-header" data-section="bgEffect" aria-expanded="true">
                             <span class="settings-label">
-                                <span class="title-cn" style="font-size: 0.9rem;">背景特效</span>
-                                <span class="title-en" style="font-size: 0.5rem;">BG EFFECT</span>
+                                <span class="title-cn" style="font-size: 0.9rem;">氛围特效</span>
+                                <span class="title-en" style="font-size: 0.5rem;">AMBIENT FX</span>
                             </span>
                             <span class="settings-toggle-icon" aria-hidden="true">▼</span>
                         </button>
                         <div class="settings-section-content">
                             <div class="settings-options">
-                                <label class="settings-radio"><input type="radio" name="bgEffect" value="grid" checked /><span>网格</span></label>
+                                <label class="settings-radio"><input type="radio" name="bgEffect" value="none" checked /><span>无</span></label>
+                                <label class="settings-radio"><input type="radio" name="bgEffect" value="dust" /><span>星尘</span></label>
                                 <label class="settings-radio"><input type="radio" name="bgEffect" value="bagua" /><span>八卦阵</span></label>
                                 <label class="settings-radio"><input type="radio" name="bgEffect" value="leylines" /><span>赛博地脉</span></label>
                                 <label class="settings-radio"><input type="radio" name="bgEffect" value="ascension" /><span>数据飞升</span></label>
                                 <label class="settings-radio"><input type="radio" name="bgEffect" value="nebula" /><span>星云</span></label>
                                 <label class="settings-radio"><input type="radio" name="bgEffect" value="wave" /><span>量子波纹</span></label>
                             </div>
-                            <div class="effect-controls">
+                            <div class="effect-controls is-disabled">
                                 <div class="effect-control">
                                     <label for="effectSpeed">速度 / SPEED</label>
-                                    <input type="range" id="effectSpeed" min="0.5" max="2" step="0.1" value="1" />
+                                    <input type="range" id="effectSpeed" min="0.5" max="2" step="0.1" value="1" disabled />
                                 </div>
                                 <div class="effect-control">
                                     <label for="effectDensity">密度 / DENSITY</label>
-                                    <input type="range" id="effectDensity" min="1" max="3" step="1" value="2" />
+                                    <input type="range" id="effectDensity" min="1" max="3" step="1" value="2" disabled />
                                 </div>
                             </div>
                         </div>
@@ -594,7 +643,7 @@
             </section>
 
             <!-- 灵石市场 -->
-            <section class="glass-panel visible" id="panel12" aria-label="灵石市场">
+            <section class="glass-panel" id="panel12" aria-label="灵石市场">
                 <div class="title-block">
                     <h2 class="title-cn">灵石市场</h2>
                     <div class="title-en">SPIRIT STONE MARKET</div>
@@ -605,7 +654,7 @@
             </section>
 
             <!-- 黄历 -->
-            <section class="glass-panel visible" id="panel13" aria-label="黄历">
+            <section class="glass-panel" id="panel13" aria-label="黄历">
                 <div class="title-block">
                     <h2 class="title-cn">黄历</h2>
                     <div class="title-en">HUANG LI</div>
@@ -635,7 +684,7 @@
             </section>
 
             <!-- 闭关修炼 -->
-            <section class="glass-panel visible" id="panel15" aria-label="闭关修炼">
+            <section class="glass-panel" id="panel15" aria-label="闭关修炼">
                 <div class="title-block">
                     <h2 class="title-cn">闭关修炼</h2>
                     <div class="title-en">MEDITATION</div>
@@ -713,7 +762,7 @@
             </section>
 
             <!-- 灵力积累 -->
-            <section class="glass-panel visible" id="panel19" aria-label="灵力积累">
+            <section class="glass-panel" id="panel19" aria-label="灵力积累">
                 <div class="title-block">
                     <h2 class="title-cn">灵力积累</h2>
                     <div class="title-en">POWER COUNT</div>
@@ -728,7 +777,7 @@
             </section>
 
             <!-- 炼金阵 -->
-            <section class="glass-panel visible" id="panel20" aria-label="炼金阵">
+            <section class="glass-panel" id="panel20" aria-label="炼金阵">
                 <div class="title-block">
                     <h2 class="title-cn">炼金阵</h2>
                     <div class="title-en">CONVERTER</div>
@@ -802,7 +851,7 @@
             </section>
 
             <!-- 天网 -->
-            <section class="glass-panel visible" id="panel21" aria-label="天网">
+            <section class="glass-panel" id="panel21" aria-label="天网">
                 <div class="title-block">
                     <h2 class="title-cn">天网</h2>
                     <div class="title-en">NETWORK INFO</div>
@@ -824,7 +873,7 @@
             </section>
 
             <!-- 虚空模式 -->
-            <section class="glass-panel visible" id="panel22" aria-label="虚空模式">
+            <section class="glass-panel" id="panel22" aria-label="虚空模式">
                 <div class="title-block">
                     <h2 class="title-cn">虚空模式</h2>
                     <div class="title-en">FOCUS MODE</div>
@@ -837,7 +886,7 @@
             </section>
 
             <!-- 闭关时长 -->
-            <section class="glass-panel visible" id="panel23" aria-label="闭关时长">
+            <section class="glass-panel" id="panel23" aria-label="闭关时长">
                 <div class="title-block">
                     <h2 class="title-cn">闭关时长</h2>
                     <div class="title-en">UPTIME</div>
@@ -863,7 +912,7 @@
             </section>
 
             <!-- 灵符 -->
-            <section class="glass-panel visible" id="panel24" aria-label="灵符">
+            <section class="glass-panel" id="panel24" aria-label="灵符">
                 <div class="title-block">
                     <h2 class="title-cn">灵符</h2>
                     <div class="title-en">NOTES</div>
@@ -887,13 +936,14 @@
     <!-- 版权页脚 -->
     <footer class="copyright-footer" id="copyrightFooter">
         <div class="copyright-text">
-            <span>ORIGZ STUDIO &amp; ORIGIR</span> 出品 | QUANTUM ASCENSION SYSTEM V1.0
+            <span>ORIGZ STUDIO &amp; ORIGIR</span> 出品 | QUANTUM ASCENSION SYSTEM V2.0
         </div>
     </footer>
 
     <script defer src="assets/js/core.js"></script>
     <script defer src="assets/js/data.js"></script>
     <script defer src="assets/js/settings.js"></script>
+    <script defer src="assets/js/wallpaper.js"></script>
     <script defer src="assets/js/effects.js"></script>
     <script defer src="assets/js/clock.js"></script>
     <script defer src="assets/js/cultivation.js"></script>

@@ -1,84 +1,97 @@
 /* ==========================================================================
-   量子飞升系统 · 基础层（设计变量 / 主题 / 重置 / 全局装饰层）
+   量子飞升系统 · 观星台（HUD v2）基础层
+   设计变量 / 5 套色调 / 壁纸图层 / 全局装饰 / Toast 与对话框
    ========================================================================== */
 
 :root {
-    /* 赛博主题（默认） */
-    --void: #02040A;
-    --deep: #050A14;
-    --cyan: #00F0FF;
-    --gold: #FFD700;
-    --purple: #bc13fe;
-    --void-rgb: 2, 4, 10;
-    --cyan-rgb: 0, 240, 255;
-    --gold-rgb: 255, 215, 0;
-    --purple-rgb: 188, 19, 254;
+    /* 中性墨色（冷白） */
+    --ink: #F3F6FD;
+    --ink-2: rgba(243, 246, 253, 0.74);
+    --ink-3: rgba(243, 246, 253, 0.48);
+    --ink-4: rgba(243, 246, 253, 0.26);
+    --line: rgba(255, 255, 255, 0.13);
+    --line-soft: rgba(255, 255, 255, 0.07);
+    --glass: rgba(9, 13, 24, 0.46);
+    --glass-strong: rgba(9, 13, 24, 0.64);
 
-    /* 派生色：跟随主题自动变化 */
-    --cyan-dim: rgba(var(--cyan-rgb), 0.4);
-    --cyan-border: rgba(var(--cyan-rgb), 0.3);
-    --gold-border: rgba(var(--gold-rgb), 0.5);
-    --gold-dim: rgba(var(--gold-rgb), 0.6);
-    --glass: rgba(var(--void-rgb), 0.6);
+    /* 默认色调：天青（cyber） */
+    --void: #05070D;
+    --deep: #0A0F1C;
+    --void-rgb: 5, 7, 13;
+    --accent: #8FD4FF;
+    --accent-rgb: 143, 212, 255;
+    --accent-2: #F0C987;
+    --accent-2-rgb: 240, 201, 135;
 
-    --danger: #ff4757;
-    --success: #3ddc84;
+    /* 兼容旧变量名（画布与部分模块仍会读取） */
+    --cyan: var(--accent);
+    --cyan-rgb: var(--accent-rgb);
+    --gold: var(--accent-2);
+    --gold-rgb: var(--accent-2-rgb);
+    --purple: var(--accent-2);
+    --purple-rgb: var(--accent-2-rgb);
 
-    --ease: cubic-bezier(0.4, 0.0, 0.2, 1);
+    --accent-dim: rgba(var(--accent-rgb), 0.5);
+    --accent-border: rgba(var(--accent-rgb), 0.3);
+    --accent-soft: rgba(var(--accent-rgb), 0.12);
+
+    --ok: #86E3B0;
+    --warn: #FFD38A;
+    --danger: #FF8D8D;
+
+    --ease: cubic-bezier(0.4, 0, 0.2, 1);
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-    --font-ui: 'Orbitron', 'JetBrains Mono', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-    --font-title-cn: 'Ma Shan Zheng', 'Noto Sans SC', sans-serif;
-    --font-title-en: 'Rajdhani', 'Exo 2', 'Orbitron', sans-serif;
-    --font-data: 'JetBrains Mono', 'Exo 2', monospace;
+    --font-ui: 'Rajdhani', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    --font-brush: 'Ma Shan Zheng', 'Noto Sans SC', serif;
+    --font-label: 'Rajdhani', 'Noto Sans SC', sans-serif;
+    --font-data: 'JetBrains Mono', 'Noto Sans SC', monospace;
+    --font-title-cn: var(--font-brush);
+    --font-title-en: var(--font-label);
 }
 
+/* 翠微：青玉绿 + 浅金 */
 :root[data-theme="matrix"] {
-    --void: #000000;
-    --deep: #001100;
-    --cyan: #00FF00;
-    --gold: #00AA00;
-    --purple: #003300;
-    --void-rgb: 0, 0, 0;
-    --cyan-rgb: 0, 255, 0;
-    --gold-rgb: 0, 170, 0;
-    --purple-rgb: 0, 51, 0;
+    --accent: #86E8B8;
+    --accent-rgb: 134, 232, 184;
+    --accent-2: #E9D98C;
+    --accent-2-rgb: 233, 217, 140;
+    --deep: #07120F;
+    --void: #040907;
+    --void-rgb: 4, 9, 7;
 }
 
+/* 霓虹：洋红 + 冰青 */
 :root[data-theme="neon"] {
-    --void: #0a001a;
-    --deep: #1a0033;
-    --cyan: #00FFFF;
-    --gold: #FF00FF;
-    --purple: #FF0080;
-    --void-rgb: 10, 0, 26;
-    --cyan-rgb: 0, 255, 255;
-    --gold-rgb: 255, 0, 255;
-    --purple-rgb: 255, 0, 128;
+    --accent: #FF86D8;
+    --accent-rgb: 255, 134, 216;
+    --accent-2: #7DE8FF;
+    --accent-2-rgb: 125, 232, 255;
+    --deep: #12081A;
+    --void: #08040D;
+    --void-rgb: 8, 4, 13;
 }
 
+/* 紫微：星紫 + 暖金 */
 :root[data-theme="void"] {
-    --void: #000000;
-    --deep: #1a0a2e;
-    --cyan: #6B5B95;
-    --gold: #9B59B6;
-    --purple: #4B0082;
-    --void-rgb: 0, 0, 0;
-    --cyan-rgb: 107, 91, 149;
-    --gold-rgb: 155, 89, 182;
-    --purple-rgb: 75, 0, 130;
+    --accent: #B8A4FF;
+    --accent-rgb: 184, 164, 255;
+    --accent-2: #F3C77E;
+    --accent-2-rgb: 243, 199, 126;
+    --deep: #0B0A1E;
+    --void: #05040F;
+    --void-rgb: 5, 4, 15;
 }
 
+/* 鎏金：琥珀金 + 天青 */
 :root[data-theme="plasma"] {
-    --void: #1a0500;
-    --deep: #2a0a00;
-    --cyan: #00FF00;
-    --gold: #FFD700;
-    --purple: #FF4500;
-    --void-rgb: 26, 5, 0;
-    --cyan-rgb: 0, 255, 0;
-    --gold-rgb: 255, 215, 0;
-    --purple-rgb: 255, 69, 0;
+    --accent: #FFCF8A;
+    --accent-rgb: 255, 207, 138;
+    --accent-2: #9AD8FF;
+    --accent-2-rgb: 154, 216, 255;
+    --deep: #140D08;
+    --void: #080504;
+    --void-rgb: 8, 5, 4;
 }
 
 *,
@@ -103,12 +116,15 @@ html {
 
 body {
     font-family: var(--font-ui);
-    background: linear-gradient(180deg, var(--void) 0%, var(--deep) 100%);
+    font-size: 16px;
+    font-weight: 400;
+    background: var(--void);
     min-height: 100vh;
     overflow: hidden;
-    color: var(--cyan);
+    color: var(--ink);
     position: relative;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
 }
 
 button,
@@ -126,9 +142,8 @@ canvas {
     display: block;
 }
 
-/* 键盘焦点可见性（鼠标点击不显示） */
 :focus-visible {
-    outline: 2px solid var(--gold);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
 
@@ -145,104 +160,168 @@ canvas {
     border: 0;
 }
 
-/* Enhanced Scrollbar */
+::selection {
+    background: var(--accent);
+    color: var(--void);
+}
+
 ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 5px;
+    height: 5px;
 }
 
 ::-webkit-scrollbar-track {
-    background: var(--void);
+    background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: var(--cyan-border);
-    border-radius: 0;
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: var(--cyan);
+    background: var(--accent-dim);
 }
 
-/* Custom Selection */
-::selection {
-    background: var(--cyan);
-    color: var(--void);
+/* ==========================================================================
+   壁纸图层：双图层交叉淡入 + 缓慢推镜 + 暗角遮罩
+   ========================================================================== */
+
+.wallpaper {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 40%, var(--deep) 0%, var(--void) 100%);
+}
+
+.wallpaper-slide {
+    position: absolute;
+    inset: -4%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 1.2s var(--ease);
+    filter: brightness(0.88) saturate(1.04);
+    transform: scale(1.03);
+    animation: kenburns 52s ease-in-out infinite alternate;
+    will-change: opacity, transform;
+}
+
+.wallpaper-slide.is-active {
+    opacity: 1;
+    animation-play-state: running;
+}
+
+/* 未展示的图层暂停推镜，省电 */
+.wallpaper-slide:not(.is-active) {
+    animation-play-state: paused;
+}
+
+@keyframes kenburns {
+    from { transform: scale(1.03) translate3d(0, 0, 0); }
+    to { transform: scale(1.09) translate3d(-0.8%, -0.6%, 0); }
+}
+
+/* 压暗边缘保证 HUD 可读，中央留给画面主体 */
+.wallpaper-scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(90deg,
+            rgba(4, 7, 14, 0.80) 0%,
+            rgba(4, 7, 14, 0.46) 15%,
+            rgba(4, 7, 14, 0.00) 31%,
+            rgba(4, 7, 14, 0.00) 69%,
+            rgba(4, 7, 14, 0.46) 85%,
+            rgba(4, 7, 14, 0.80) 100%),
+        linear-gradient(180deg,
+            rgba(4, 7, 14, 0.58) 0%,
+            rgba(4, 7, 14, 0.00) 20%,
+            rgba(4, 7, 14, 0.00) 70%,
+            rgba(4, 7, 14, 0.74) 100%),
+        radial-gradient(ellipse at center, rgba(4, 7, 14, 0) 42%, rgba(4, 7, 14, 0.55) 100%);
+}
+
+/* 叠加氛围层（画布由 effects.js 绘制） */
+.bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.grid-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
 }
 
 /* ==========================================================================
    全局装饰层
    ========================================================================== */
 
-/* Scanlines Overlay */
 .scanlines {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     background: repeating-linear-gradient(
         0deg,
         transparent 0px,
-        transparent 2px,
-        rgba(var(--cyan-rgb), 0.02) 2px,
-        rgba(var(--cyan-rgb), 0.02) 4px
+        transparent 3px,
+        rgba(255, 255, 255, 0.014) 3px,
+        rgba(255, 255, 255, 0.014) 4px
     );
     pointer-events: none;
     z-index: 100;
-    animation: scanlineMove 8s linear infinite;
 }
 
-@keyframes scanlineMove {
-    0% { background-position: 0 0; }
-    100% { background-position: 0 100px; }
-}
-
-/* Vignette Effect */
 .vignette {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.6) 100%);
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, 0.42) 100%);
     pointer-events: none;
     z-index: 99;
 }
 
-/* Decorative Corners */
+/* 四角取景框刻度 */
 .corner {
     position: fixed;
-    width: 30px;
-    height: 30px;
-    border-color: var(--cyan);
+    width: 22px;
+    height: 22px;
+    border-color: rgba(255, 255, 255, 0.34);
     border-style: solid;
-    opacity: 0.5;
     z-index: 50;
     pointer-events: none;
 }
 
-.corner-tl { top: 20px; left: 20px; border-width: 2px 0 0 2px; }
-.corner-tr { top: 20px; right: 20px; border-width: 2px 2px 0 0; }
-.corner-bl { bottom: 20px; left: 20px; border-width: 0 0 2px 2px; }
-.corner-br { bottom: 20px; right: 20px; border-width: 0 2px 2px 0; }
+.corner-tl { top: 18px; left: 18px; border-width: 1px 0 0 1px; }
+.corner-tr { top: 18px; right: 18px; border-width: 1px 1px 0 0; }
+.corner-bl { bottom: 18px; left: 18px; border-width: 0 0 1px 1px; }
+.corner-br { bottom: 18px; right: 18px; border-width: 0 1px 1px 0; }
 
-/* Copyright Footer */
+/* 底部版权 */
 .copyright-footer {
     position: fixed;
     bottom: 0;
     left: 0;
     width: 100%;
-    padding: 8px 20px;
+    padding: 10px 20px;
     text-align: center;
-    font-family: var(--font-data);
-    font-size: 0.7rem;
-    color: var(--cyan-dim);
-    background: linear-gradient(to top, rgba(var(--void-rgb), 0.9), transparent);
+    font-family: var(--font-label);
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.32em;
+    color: var(--ink-3);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
     z-index: 100;
     opacity: 0;
-    transform: translateY(20px);
-    transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+    transform: translateY(8px);
+    transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
     pointer-events: none;
 }
 
@@ -253,45 +332,63 @@ canvas {
 }
 
 .copyright-footer .copyright-text {
-    letter-spacing: 2px;
     text-transform: uppercase;
 }
 
 .copyright-footer .copyright-text span {
-    color: var(--gold);
-    text-shadow: 0 0 8px var(--gold);
+    color: var(--accent-2);
 }
 
 /* 点击涟漪 */
 .ripple {
     position: fixed;
-    width: 8px;
-    height: 8px;
-    margin: -4px 0 0 -4px;
-    border: 1px solid var(--cyan);
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border: 1px solid rgba(var(--accent-rgb), 0.85);
     border-radius: 50%;
     pointer-events: none;
-    animation: ripple 0.6s var(--ease) forwards;
+    animation: ripple 0.65s var(--ease) forwards;
     z-index: 200;
 }
 
 @keyframes ripple {
-    0% { transform: scale(0.2); opacity: 0.9; }
-    100% { transform: scale(14); opacity: 0; }
+    0% { transform: scale(0.2); opacity: 0.8; }
+    100% { transform: scale(12); opacity: 0; }
 }
 
-/* Boot Sequence */
+/* 鼠标准星 */
+.cursor-trail {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    border: 1px solid rgba(var(--accent-rgb), 0.7);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 900;
+    opacity: 0;
+    box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.35);
+    transition: opacity 0.35s;
+}
+
+/* ==========================================================================
+   启动画面
+   ========================================================================== */
+
 .boot-overlay {
     position: fixed;
     inset: 0;
-    background: var(--void);
     z-index: 1000;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 20px;
-    transition: opacity 0.5s var(--ease), visibility 0.5s;
+    gap: 14px;
+    background: radial-gradient(ellipse at 50% 45%, #0B1120 0%, #04060C 70%);
+    transition: opacity 0.7s var(--ease), visibility 0.7s;
 }
 
 .boot-overlay.hidden {
@@ -300,24 +397,48 @@ canvas {
     pointer-events: none;
 }
 
+.boot-mark {
+    font-size: 2.6rem;
+    line-height: 1;
+    color: var(--accent);
+    opacity: 0.9;
+    animation: bootSpin 6s linear infinite;
+}
+
+@keyframes bootSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.boot-title {
+    font-family: var(--font-brush);
+    font-size: 2.4rem;
+    letter-spacing: 0.32em;
+    padding-left: 0.32em;
+    color: var(--ink);
+    text-shadow: 0 0 30px rgba(var(--accent-rgb), 0.35);
+}
+
 .boot-text {
-    font-family: var(--font-data);
-    font-size: 1.2rem;
-    color: var(--cyan);
-    text-shadow: 0 0 10px rgba(var(--cyan-rgb), 0.8);
-    letter-spacing: 4px;
+    font-family: var(--font-label);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.48em;
+    padding-left: 0.48em;
+    color: var(--ink-3);
 }
 
 .boot-line {
+    margin-top: 10px;
     width: 0;
-    height: 2px;
-    background: var(--cyan);
-    box-shadow: 0 0 10px var(--cyan);
-    transition: width 0.9s var(--ease);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.7);
+    transition: width 0.9s var(--ease-out);
 }
 
 .boot-line.loaded {
-    width: 300px;
+    width: 240px;
 }
 
 /* ==========================================================================
@@ -326,7 +447,7 @@ canvas {
 
 .toast-region {
     position: fixed;
-    top: 24px;
+    top: 26px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 1200;
@@ -335,73 +456,71 @@ canvas {
     align-items: center;
     gap: 8px;
     pointer-events: none;
-    width: min(90vw, 420px);
+    width: min(90vw, 440px);
 }
 
 .toast {
     max-width: 100%;
-    padding: 10px 18px;
-    font-size: 0.8rem;
-    letter-spacing: 0.5px;
-    color: var(--cyan);
-    background: rgba(var(--void-rgb), 0.92);
-    border: 1px solid var(--cyan-border);
-    border-left: 2px solid var(--cyan);
-    box-shadow: 0 0 20px rgba(var(--cyan-rgb), 0.25), 0 8px 24px rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    animation: toastIn 0.25s var(--ease-out) both;
+    padding: 10px 20px;
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    background: rgba(8, 12, 22, 0.86);
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--accent);
+    border-radius: 2px;
+    box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    animation: toastIn 0.28s var(--ease-out) both;
     text-align: center;
 }
 
 .toast.warning {
-    color: var(--gold);
-    border-color: rgba(var(--gold-rgb), 0.5);
-    border-left-color: var(--gold);
-    box-shadow: 0 0 20px rgba(var(--gold-rgb), 0.25), 0 8px 24px rgba(0, 0, 0, 0.5);
+    border-left-color: var(--warn);
 }
 
 .toast.error {
-    color: var(--danger);
-    border-color: rgba(255, 71, 87, 0.5);
     border-left-color: var(--danger);
-    box-shadow: 0 0 20px rgba(255, 71, 87, 0.25), 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
 .toast.leaving {
-    animation: toastOut 0.25s var(--ease) both;
+    animation: toastOut 0.26s var(--ease) both;
 }
 
 @keyframes toastIn {
-    from { opacity: 0; transform: translateY(-10px); }
+    from { opacity: 0; transform: translateY(-8px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes toastOut {
     from { opacity: 1; transform: translateY(0); }
-    to { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 0; transform: translateY(-8px); }
 }
 
 .qa-dialog {
     margin: auto;
     padding: 24px 26px;
     max-width: min(90vw, 380px);
-    background: rgba(var(--void-rgb), 0.96);
-    border: 1px solid var(--cyan);
-    color: var(--cyan);
+    background: rgba(9, 13, 24, 0.94);
+    border: 1px solid var(--line);
+    border-top: 1px solid rgba(var(--accent-rgb), 0.5);
+    border-radius: 3px;
+    color: var(--ink);
     font-family: var(--font-ui);
-    box-shadow: 0 0 30px rgba(var(--cyan-rgb), 0.3), 0 20px 50px rgba(0, 0, 0, 0.6);
+    font-size: 0.95rem;
+    box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.8);
 }
 
 .qa-dialog::backdrop {
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(4px);
+    background: rgba(2, 4, 9, 0.62);
+    backdrop-filter: blur(5px);
 }
 
 .qa-dialog-message {
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     line-height: 1.7;
-    letter-spacing: 1px;
+    letter-spacing: 0.04em;
     margin-bottom: 20px;
 }
 
@@ -413,26 +532,34 @@ canvas {
 
 .qa-dialog-btn {
     padding: 8px 18px;
-    background: transparent;
-    border: 1px solid var(--cyan-border);
-    color: var(--cyan);
-    font-size: 0.8rem;
-    letter-spacing: 1px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    color: var(--ink-2);
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
     cursor: pointer;
     transition: background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease);
 }
 
 .qa-dialog-btn:hover {
-    background: rgba(var(--cyan-rgb), 0.15);
-    border-color: var(--cyan);
+    color: var(--ink);
+    border-color: var(--accent-dim);
+    background: var(--accent-soft);
 }
 
 .qa-dialog-btn.confirm {
-    border-color: var(--cyan);
+    border-color: rgba(var(--accent-rgb), 0.6);
+    color: var(--accent);
+}
+
+.qa-dialog-btn.confirm:hover {
+    background: var(--accent);
+    color: var(--void);
 }
 
 .qa-dialog-btn.danger {
-    border-color: var(--danger);
+    border-color: rgba(255, 141, 141, 0.55);
     color: var(--danger);
 }
 
@@ -442,7 +569,7 @@ canvas {
 }
 
 /* ==========================================================================
-   减少动态效果（系统级无障碍偏好）
+   减少动态效果
    ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -455,7 +582,13 @@ canvas {
         scroll-behavior: auto !important;
     }
 
-    .ripple {
+    .ripple,
+    .cursor-trail {
         display: none;
+    }
+
+    .wallpaper-slide {
+        animation: none;
+        transform: none;
     }
 }

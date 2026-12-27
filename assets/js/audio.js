@@ -162,8 +162,8 @@
     function readPalette() {
         var style = window.getComputedStyle(document.documentElement);
         return {
-            cyan: (style.getPropertyValue('--cyan-rgb') || '0, 240, 255').trim(),
-            gold: (style.getPropertyValue('--gold-rgb') || '255, 215, 0').trim()
+            accent: (style.getPropertyValue('--accent-rgb') || '143, 212, 255').trim(),
+            accent2: (style.getPropertyValue('--accent-2-rgb') || '240, 201, 135').trim()
         };
     }
 
@@ -181,9 +181,9 @@
             var value = data[idx] || 0;
             var barHeight = (value / 255) * height * 0.9;
             var gradient = centerCtx.createLinearGradient(0, height, 0, height - barHeight);
-            gradient.addColorStop(0, 'rgba(' + palette.cyan + ', 0.3)');
-            gradient.addColorStop(0.5, 'rgba(' + palette.cyan + ', 0.7)');
-            gradient.addColorStop(1, 'rgba(' + palette.gold + ', 0.9)');
+            gradient.addColorStop(0, 'rgba(' + palette.accent + ', 0.3)');
+            gradient.addColorStop(0.5, 'rgba(' + palette.accent + ', 0.7)');
+            gradient.addColorStop(1, 'rgba(' + palette.accent2 + ', 0.9)');
             centerCtx.fillStyle = gradient;
             centerCtx.fillRect(i * (barWidth + 2), height - barHeight, barWidth, barHeight);
         }

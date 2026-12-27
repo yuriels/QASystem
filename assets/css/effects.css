@@ -1,163 +1,22 @@
 /* ==========================================================================
-   量子飞升系统 · 背景特效
+   量子飞升系统 · 氛围特效层
+   壁纸之上、HUD 之下的画布叠加（星尘 / 八卦阵 / 赛博地脉 / 数据飞升 / 星云 / 量子波纹）
+   所有特效均以透明画布绘制，不再铺满不透明底色，避免遮挡壁纸
    ========================================================================== */
 
-/* Background Grid Layer */
-.grid-bg {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-image:
-        linear-gradient(var(--cyan-border) 1px, transparent 1px),
-        linear-gradient(90deg, var(--cyan-border) 1px, transparent 1px);
-    background-size: 40px 40px;
-    opacity: 0.15;
-    animation: gridBreath 4s ease-in-out infinite;
-    pointer-events: none;
-    z-index: 1;
-}
-
-@keyframes gridBreath {
-    0%, 100% { opacity: 0.1; }
-    50% { opacity: 0.2; }
-}
-
-/* Canvas Background Effects */
+/* 特效画布（位置与层级在 base.css 中定义） */
 .bg-canvas {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-    pointer-events: none;
+    mix-blend-mode: normal;
+    opacity: 1;
+    transition: opacity 0.6s var(--ease);
 }
 
-/* Bagua Effect */
-.grid-bg.bagua-effect {
-    background: radial-gradient(ellipse at center, rgba(0, 40, 60, 0.3) 0%, transparent 70%);
-}
-
-.grid-bg.bagua-effect::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 600px;
-    height: 600px;
-    transform: translate(-50%, -50%);
-    border: 1px solid rgba(var(--cyan-rgb), 0.2);
-    border-radius: 50%;
-    animation: baguaRotate 20s linear infinite;
-}
-
-.grid-bg.bagua-effect::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 400px;
-    height: 400px;
-    transform: translate(-50%, -50%);
-    border: 1px solid rgba(var(--gold-rgb), 0.3);
-    border-radius: 50%;
-    animation: baguaRotateReverse 15s linear infinite;
-}
-
-@keyframes baguaRotate {
-    from { transform: translate(-50%, -50%) rotate(0deg); }
-    to { transform: translate(-50%, -50%) rotate(360deg); }
-}
-
-@keyframes baguaRotateReverse {
-    from { transform: translate(-50%, -50%) rotate(360deg); }
-    to { transform: translate(-50%, -50%) rotate(0deg); }
-}
-
-/* Ley Lines Effect */
-.grid-bg.leylines-effect {
-    background: linear-gradient(180deg, #050510 0%, #0a0520 100%);
-}
-
-.grid-bg.leylines-effect::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background:
-        radial-gradient(ellipse at 20% 30%, rgba(var(--purple-rgb), 0.15) 0%, transparent 50%),
-        radial-gradient(ellipse at 80% 70%, rgba(var(--cyan-rgb), 0.1) 0%, transparent 50%);
-    animation: leylinesPulse 4s ease-in-out infinite;
-}
-
-@keyframes leylinesPulse {
-    0%, 100% { opacity: 0.5; }
-    50% { opacity: 1; }
-}
-
-/* Data Ascension Effect */
-.grid-bg.ascension-effect {
-    background: linear-gradient(0deg, #0a0a15 0%, #02040a 50%, #000008 100%);
-}
-
-.grid-bg.ascension-effect::before {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 40%;
-    background: linear-gradient(0deg, rgba(var(--gold-rgb), 0.1) 0%, transparent 100%);
-    animation: ascensionFog 8s ease-in-out infinite;
-}
-
-@keyframes ascensionFog {
-    0%, 100% { opacity: 0.3; transform: translateY(0); }
-    50% { opacity: 0.6; transform: translateY(-20px); }
-}
-
-/* Nebula Effect */
-.grid-bg.nebula-effect {
-    background: radial-gradient(ellipse at 30% 20%, rgba(138, 43, 226, 0.2) 0%, transparent 50%),
-                radial-gradient(ellipse at 70% 80%, rgba(var(--cyan-rgb), 0.15) 0%, transparent 50%),
-                radial-gradient(ellipse at 50% 50%, rgba(var(--purple-rgb), 0.1) 0%, transparent 70%);
-    animation: nebulaDrift 20s ease-in-out infinite;
-}
-
-@keyframes nebulaDrift {
-    0%, 100% { background-position: 0% 0%, 100% 100%, 50% 50%; }
-    50% { background-position: 20% 20%, 80% 80%, 50% 50%; }
-}
-
-/* Quantum Wave Effect */
+/* 各特效启用时给容器加上的状态类（保留给后续扩展 / 调试用） */
+.grid-bg.dust-effect,
+.grid-bg.bagua-effect,
+.grid-bg.leylines-effect,
+.grid-bg.ascension-effect,
+.grid-bg.nebula-effect,
 .grid-bg.wave-effect {
-    background-image: none;
-    background: linear-gradient(180deg, #020408 0%, #040810 100%);
-}
-
-.grid-bg.wave-effect::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 200%;
-    height: 200%;
-    background:
-        repeating-linear-gradient(
-            0deg,
-            transparent 0px,
-            transparent 40px,
-            rgba(var(--cyan-rgb), 0.03) 40px,
-            rgba(var(--cyan-rgb), 0.03) 41px
-        );
-    animation: waveMove 10s linear infinite;
-}
-
-@keyframes waveMove {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
+    pointer-events: none;
 }

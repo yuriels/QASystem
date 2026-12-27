@@ -88,8 +88,76 @@
 
     // 颜色实际定义在 assets/css/base.css 的 :root[data-theme="..."] 中
     var THEMES = ['cyber', 'matrix', 'neon', 'void', 'plasma'];
-    var BG_EFFECTS = ['grid', 'bagua', 'leylines', 'ascension', 'nebula', 'wave'];
+    var BG_EFFECTS = ['none', 'dust', 'bagua', 'leylines', 'ascension', 'nebula', 'wave'];
     var FONT_KEYS = ['default', 'harmony', 'song', 'kai', 'fangsong', 'custom'];
+
+    /* ---------------- 壁纸（均为 CC0 公共领域素材，3840×2160） ---------------- */
+
+    var WALLPAPERS = [
+        {
+            id: 'cloudsea',
+            name: '云海仙山',
+            en: 'CLOUD SEA',
+            file: 'assets/images/backgrounds/cloudsea.jpg',
+            thumb: 'assets/images/backgrounds/cloudsea-thumb.jpg',
+            tone: 'cyber',
+            position: 'center 45%'
+        },
+        {
+            id: 'guilin',
+            name: '山水夜境',
+            en: 'GUILLIN NIGHT',
+            file: 'assets/images/backgrounds/guilin.jpg',
+            thumb: 'assets/images/backgrounds/guilin-thumb.jpg',
+            tone: 'plasma',
+            position: 'center 52%'
+        },
+        {
+            id: 'neon',
+            name: '赛博夜城',
+            en: 'NEON CITY',
+            file: 'assets/images/backgrounds/neon.jpg',
+            thumb: 'assets/images/backgrounds/neon-thumb.jpg',
+            tone: 'neon',
+            position: 'center 50%'
+        },
+        {
+            id: 'greatwall',
+            name: '长城破晓',
+            en: 'GREAT WALL',
+            file: 'assets/images/backgrounds/greatwall.jpg',
+            thumb: 'assets/images/backgrounds/greatwall-thumb.jpg',
+            tone: 'matrix',
+            position: 'center 50%'
+        },
+        {
+            id: 'starfield',
+            name: '璀璨星河',
+            en: 'STARFIELD',
+            file: 'assets/images/backgrounds/starfield.jpg',
+            thumb: 'assets/images/backgrounds/starfield-thumb.jpg',
+            tone: 'void',
+            position: 'center 50%'
+        },
+        {
+            id: 'peaks',
+            name: '雪岭云峰',
+            en: 'ALPINE PEAKS',
+            file: 'assets/images/backgrounds/peaks.jpg',
+            thumb: 'assets/images/backgrounds/peaks-thumb.jpg',
+            tone: 'cyber',
+            position: 'center 42%'
+        }
+    ];
+
+    var WALLPAPER_IDS = WALLPAPERS.map(function (w) { return w.id; });
+
+    function getWallpaper(id) {
+        for (var i = 0; i < WALLPAPERS.length; i++) {
+            if (WALLPAPERS[i].id === id) return WALLPAPERS[i];
+        }
+        return WALLPAPERS[0];
+    }
     var TIME_FORMATS = ['24', '12'];
     var DATE_FORMATS = ['CN', 'EN'];
 
@@ -127,22 +195,25 @@
     /* ---------------- 默认设置 ---------------- */
 
     var DEFAULT_SETTINGS = {
+        layoutVersion: 2,
         timeFormat: '24',
         dateFormat: 'CN',
         theme: 'cyber',
-        bgEffect: 'grid',
+        wallpaper: 'cloudsea',
+        bgEffect: 'none',
         effectSpeed: 1,
         effectDensity: 2,
         fontFamily: 'default',
+        // 观星台默认只展示四块核心面板，其余可在设置中按需开启
         leftPanels: {
-            CPU: true, RAM: true, GPU: true, Battery: true,
-            Storage: true, Temp: true, Process: true, Cultivation: true
+            CPU: true, RAM: true, GPU: true, Battery: false,
+            Storage: false, Temp: false, Process: false, Cultivation: true
         },
         rightPanels: {
-            Network: true, Weather: true, Crypto: true, Calendar: true,
-            Audio: true, Pomodoro: true, WeatherNew: true, Shortcuts: true,
-            Wisdom: true, Power: true, Converter: true, IP: true,
-            Focus: true, Uptime: true, Notes: true
+            Network: false, Weather: false, Crypto: false, Calendar: false,
+            Audio: true, Pomodoro: false, WeatherNew: true, Shortcuts: true,
+            Wisdom: true, Power: false, Converter: false, IP: false,
+            Focus: false, Uptime: false, Notes: false
         },
         settingsCollapsed: true,
         showCopyright: true,
@@ -244,6 +315,9 @@
         realms: realms,
         THEMES: THEMES,
         BG_EFFECTS: BG_EFFECTS,
+        WALLPAPERS: WALLPAPERS,
+        WALLPAPER_IDS: WALLPAPER_IDS,
+        getWallpaper: getWallpaper,
         FONT_KEYS: FONT_KEYS,
         TIME_FORMATS: TIME_FORMATS,
         DATE_FORMATS: DATE_FORMATS,

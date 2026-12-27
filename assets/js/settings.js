@@ -49,9 +49,11 @@
         var speed = utils.toNumber(raw.effectSpeed, def.effectSpeed);
         var density = Math.round(utils.toNumber(raw.effectDensity, def.effectDensity));
         return {
+            layoutVersion: def.layoutVersion,
             timeFormat: pickEnum(raw.timeFormat, D.TIME_FORMATS, def.timeFormat),
             dateFormat: pickEnum(raw.dateFormat, D.DATE_FORMATS, def.dateFormat),
             theme: pickEnum(raw.theme, D.THEMES, def.theme),
+            wallpaper: pickEnum(raw.wallpaper, D.WALLPAPER_IDS, def.wallpaper),
             bgEffect: pickEnum(raw.bgEffect, D.BG_EFFECTS, def.bgEffect),
             effectSpeed: clamp(speed, 0.5, 2),
             effectDensity: clamp(density, 1, 3),
@@ -62,6 +64,23 @@
             showCopyright: pickBool(raw.showCopyright, def.showCopyright),
             audioVisualizerEnabled: pickBool(raw.audioVisualizerEnabled, def.audioVisualizerEnabled)
         };
+    }
+
+    /**
+     * v1 → v2 观星台改版迁移：
+     * 面板显隐重置为精简默认（壁纸成为画面主角，HUD 只保留核心信息），
+     * 旧的「网格」特效映射为「无」。
+     */
+    function migrateV1(raw) {
+        var def = D.DEFAULT_SETTINGS;
+        var source = utils.isPlainObject(raw) ? raw : {};
+        var out = {};
+        Object.keys(source).forEach(function (key) { out[key] = source[key]; });
+        out.leftPanels = def.leftPanels;
+        out.rightPanels = def.rightPanels;
+        if (out.bgEffect === 'grid' || !out.bgEffect) out.bgEffect = 'none';
+        out.layoutVersion = def.layoutVersion;
+        return out;
     }
 
     /** 旧版本把各项设置分散存在多个键里，这里做一次性迁移 */
@@ -83,7 +102,10 @@
     }
 
     var storedRaw = store.getJSON(STORAGE_KEY, null, utils.isPlainObject);
-    var state = sanitize(storedRaw || readLegacy());
+    var rawSettings = storedRaw || readLegacy();
+    var needsMigration = !storedRaw || storedRaw.layoutVersion !== D.DEFAULT_SETTINGS.layoutVersion;
+    if (needsMigration) rawSettings = migrateV1(rawSettings);
+    var state = sanitize(rawSettings);
 
     function persist() {
         store.setJSON(STORAGE_KEY, state);
@@ -110,11 +132,11 @@
         var stack = FONT_FAMILIES[name];
         if (stack) {
             rootStyle.setProperty('--font-ui', stack);
-            rootStyle.setProperty('--font-title-cn', stack);
+            rootStyle.setProperty('--font-brush', stack);
         } else {
             // 默认：恢复 CSS 中设计好的字体（标题书法体 + 界面科技体）
             rootStyle.removeProperty('--font-ui');
-            rootStyle.removeProperty('--font-title-cn');
+            rootStyle.removeProperty('--font-brush');
         }
         QA.emit('font:change', name);
     }
@@ -153,7 +175,7 @@
     function applyCustomFontFamily(fontName) {
         var stack = "'" + fontName + "', 'Noto Sans SC', sans-serif";
         document.documentElement.style.setProperty('--font-ui', stack);
-        document.documentElement.style.setProperty('--font-title-cn', stack);
+        document.documentElement.style.setProperty('--font-brush', stack);
     }
 
     function loadCustomFont() {
@@ -284,6 +306,42 @@
         bind('right', D.RIGHT_PANELS);
     }
 
+    function syncThemeRadios(value) {
+        $$('input[name="theme"]').forEach(function (radio) {
+            radio.checked = radio.value === value;
+        });
+        syncLabelStates();
+    }
+
+    /**
+     * 给包住单选框 / 复选框的 label 打上 is-checked 类。
+     * 选中态高亮同时写了 :has() 与 .is-checked 两套选择器，
+     * 这样在不支持 :has() 的旧版 Chromium（如部分 Wallpaper Engine CEF）里也能正常高亮。
+     */
+    function syncLabelStates() {
+        $$('label').forEach(function (label) {
+            var input = label.querySelector('input[type="radio"], input[type="checkbox"]');
+            if (input) label.classList.toggle('is-checked', !!input.checked);
+        });
+    }
+
+    function bindCheckStateSync() {
+        document.addEventListener('change', function (event) {
+            var input = event.target;
+            if (!input || !input.closest) return;
+            if (input.type !== 'radio' && input.type !== 'checkbox') return;
+            var label = input.closest('label');
+            if (label) label.classList.toggle('is-checked', !!input.checked);
+            // 同组单选：其余选项的 label 也要刷新
+            if (input.type === 'radio' && input.name) {
+                $$('input[name="' + input.name + '"]').forEach(function (radio) {
+                    var owner = radio.closest('label');
+                    if (owner) owner.classList.toggle('is-checked', !!radio.checked);
+                });
+            }
+        });
+    }
+
     function bindTheme() {
         $$('input[name="theme"]').forEach(function (radio) {
             radio.addEventListener('change', function (event) {
@@ -294,11 +352,41 @@
         });
     }
 
+    function bindWallpaper() {
+        $$('input[name="wallpaper"]').forEach(function (radio) {
+            radio.addEventListener('change', function (event) {
+                if (!event.target.checked) return;
+                var wp = D.getWallpaper(event.target.value);
+                if (!wp || wp.id === state.wallpaper) return;
+                var patch = { wallpaper: wp.id };
+                // 每张壁纸带一个推荐色调，切换时同步主题（用户仍可在「色调主题」中自由改回）
+                if (wp.tone && D.THEMES.indexOf(wp.tone) >= 0 && wp.tone !== state.theme) {
+                    patch.theme = wp.tone;
+                    applyTheme(wp.tone);
+                    syncThemeRadios(wp.tone);
+                }
+                set(patch);
+                QA.emit('wallpaper:change', wp.id);
+            });
+        });
+    }
+
+    function syncEffectControls() {
+        var disabled = state.bgEffect === 'none';
+        var speedSlider = $('#effectSpeed');
+        var densitySlider = $('#effectDensity');
+        if (speedSlider) speedSlider.disabled = disabled;
+        if (densitySlider) densitySlider.disabled = disabled;
+        var box = $('.effect-controls');
+        if (box) box.classList.toggle('is-disabled', disabled);
+    }
+
     function bindBackground() {
         $$('input[name="bgEffect"]').forEach(function (radio) {
             radio.addEventListener('change', function (event) {
                 if (!event.target.checked) return;
                 set({ bgEffect: event.target.value });
+                syncEffectControls();
                 QA.emit('background:change', { name: state.bgEffect, speed: state.effectSpeed, density: state.effectDensity });
             });
         });
@@ -373,12 +461,14 @@
         checkRadio('timeFormat', state.timeFormat);
         checkRadio('dateFormat', state.dateFormat);
         checkRadio('theme', state.theme);
+        checkRadio('wallpaper', state.wallpaper);
         checkRadio('bgEffect', state.bgEffect);
 
         var speedSlider = $('#effectSpeed');
         if (speedSlider) speedSlider.value = String(state.effectSpeed);
         var densitySlider = $('#effectDensity');
         if (densitySlider) densitySlider.value = String(state.effectDensity);
+        syncEffectControls();
 
         var copyrightToggle = $('#toggleCopyright');
         if (copyrightToggle) copyrightToggle.checked = state.showCopyright;
@@ -393,6 +483,7 @@
 
     function init() {
         restoreControls();
+        if (needsMigration) persist(); // 迁移结果落盘，避免每次加载重复迁移
         applyTheme(state.theme);
         applyFont(state.fontFamily);
         loadCustomFont();
@@ -402,15 +493,19 @@
         QA.emit('copyright:change', state.showCopyright);
         QA.emit('audioviz:change', state.audioVisualizerEnabled);
         QA.emit('clock:change');
+        QA.emit('wallpaper:change', state.wallpaper);
         QA.emit('background:change', { name: state.bgEffect, speed: state.effectSpeed, density: state.effectDensity });
 
         bindCollapse();
         bindClockOptions();
         bindPanelToggles();
         bindTheme();
+        bindWallpaper();
         bindBackground();
         bindFont();
         bindMisc();
+        bindCheckStateSync();
+        syncLabelStates();
     }
 
     QA.settings = {
